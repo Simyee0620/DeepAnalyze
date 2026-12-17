@@ -1,0 +1,580 @@
+{
+  "schema_version": "figure-series-assets/v1",
+  "style_id": "example-battery-series",
+  "assets": {
+    "spent_cell": {
+      "kind": "vector",
+      "canonical": true,
+      "source": "example_vector",
+      "description": "End-of-life lithium-ion battery pack with several cells",
+      "vector": {
+        "viewBox": [
+          0,
+          0,
+          100,
+          100
+        ],
+        "shapes": [
+          {
+            "type": "rect",
+            "x": 16,
+            "y": 30,
+            "w": 62,
+            "h": 44,
+            "fill": "light",
+            "stroke": "primary",
+            "stroke_width": 2.4,
+            "rx": 6
+          },
+          {
+            "type": "rect",
+            "x": 80,
+            "y": 40,
+            "w": 8,
+            "h": 22,
+            "fill": "primary",
+            "rx": 2
+          },
+          {
+            "type": "rect",
+            "x": 24,
+            "y": 36,
+            "w": 11,
+            "h": 30,
+            "fill": "secondary"
+          },
+          {
+            "type": "rect",
+            "x": 39,
+            "y": 36,
+            "w": 11,
+            "h": 30,
+            "fill": "accent"
+          },
+          {
+            "type": "rect",
+            "x": 54,
+            "y": 36,
+            "w": 11,
+            "h": 30,
+            "fill": "highlight"
+          },
+          {
+            "type": "line",
+            "x1": 26,
+            "y1": 24,
+            "x2": 70,
+            "y2": 24,
+            "stroke": "muted",
+            "stroke_width": 2.2
+          },
+          {
+            "type": "line",
+            "x1": 30,
+            "y1": 20,
+            "x2": 38,
+            "y2": 24,
+            "stroke": "muted",
+            "stroke_width": 2
+          },
+          {
+            "type": "line",
+            "x1": 66,
+            "y1": 20,
+            "x2": 58,
+            "y2": 24,
+            "stroke": "muted",
+            "stroke_width": 2
+          }
+        ]
+      },
+      "id": "spent_cell",
+      "used_in": [
+        "fig-01",
+        "fig-02",
+        "fig-03"
+      ]
+    },
+    "furnace": {
+      "kind": "vector",
+      "canonical": true,
+      "source": "example_vector",
+      "description": "High-temperature pyrometallurgical furnace",
+      "vector": {
+        "viewBox": [
+          0,
+          0,
+          100,
+          100
+        ],
+        "shapes": [
+          {
+            "type": "rect",
+            "x": 20,
+            "y": 34,
+            "w": 56,
+            "h": 46,
+            "fill": "light",
+            "stroke": "primary",
+            "stroke_width": 2.4,
+            "rx": 4
+          },
+          {
+            "type": "rect",
+            "x": 34,
+            "y": 18,
+            "w": 24,
+            "h": 16,
+            "fill": "border",
+            "stroke": "primary",
+            "stroke_width": 2,
+            "rx": 2
+          },
+          {
+            "type": "rect",
+            "x": 28,
+            "y": 54,
+            "w": 40,
+            "h": 18,
+            "fill": "highlight",
+            "rx": 3
+          },
+          {
+            "type": "circle",
+            "cx": 48,
+            "cy": 66,
+            "r": 5,
+            "fill": "accent"
+          },
+          {
+            "type": "circle",
+            "cx": 58,
+            "cy": 64,
+            "r": 3,
+            "fill": "ink"
+          },
+          {
+            "type": "circle",
+            "cx": 36,
+            "cy": 64,
+            "r": 3,
+            "fill": "ink"
+          },
+          {
+            "type": "line",
+            "x1": 48,
+            "y1": 60,
+            "x2": 48,
+            "y2": 70,
+            "stroke": "accent",
+            "stroke_width": 2
+          }
+        ]
+      },
+      "id": "furnace",
+      "used_in": [
+        "fig-01"
+      ]
+    },
+    "leach_tank": {
+      "kind": "vector",
+      "canonical": true,
+      "source": "example_vector",
+      "description": "Leaching tank with acid solution and bubbles",
+      "vector": {
+        "viewBox": [
+          0,
+          0,
+          100,
+          100
+        ],
+        "shapes": [
+          {
+            "type": "rect",
+            "x": 22,
+            "y": 28,
+            "w": 56,
+            "h": 52,
+            "fill": "light",
+            "stroke": "primary",
+            "stroke_width": 2.4,
+            "rx": 6
+          },
+          {
+            "type": "rect",
+            "x": 26,
+            "y": 48,
+            "w": 48,
+            "h": 20,
+            "fill": "secondary"
+          },
+          {
+            "type": "rect",
+            "x": 46,
+            "y": 18,
+            "w": 8,
+            "h": 12,
+            "fill": "primary",
+            "rx": 2
+          },
+          {
+            "type": "circle",
+            "cx": 38,
+            "cy": 72,
+            "r": 2.6,
+            "fill": "surface"
+          },
+          {
+            "type": "circle",
+            "cx": 52,
+            "cy": 68,
+            "r": 2,
+            "fill": "surface"
+          },
+          {
+            "type": "circle",
+            "cx": 60,
+            "cy": 74,
+            "r": 1.6,
+            "fill": "surface"
+          },
+          {
+            "type": "line",
+            "x1": 32,
+            "y1": 54,
+            "x2": 68,
+            "y2": 54,
+            "stroke": "surface",
+            "stroke_width": 1.5
+          }
+        ]
+      },
+      "id": "leach_tank",
+      "used_in": [
+        "fig-01",
+        "fig-02"
+      ]
+    },
+    "disassembly": {
+      "kind": "vector",
+      "canonical": true,
+      "source": "example_vector",
+      "description": "Mechanical disassembly and separation stage",
+      "vector": {
+        "viewBox": [
+          0,
+          0,
+          100,
+          100
+        ],
+        "shapes": [
+          {
+            "type": "rect",
+            "x": 18,
+            "y": 26,
+            "w": 26,
+            "h": 22,
+            "fill": "light",
+            "stroke": "primary",
+            "stroke_width": 2,
+            "rx": 3
+          },
+          {
+            "type": "rect",
+            "x": 56,
+            "y": 26,
+            "w": 26,
+            "h": 22,
+            "fill": "light",
+            "stroke": "primary",
+            "stroke_width": 2,
+            "rx": 3
+          },
+          {
+            "type": "rect",
+            "x": 34,
+            "y": 56,
+            "w": 32,
+            "h": 16,
+            "fill": "secondary",
+            "rx": 3
+          },
+          {
+            "type": "line",
+            "x1": 31,
+            "y1": 37,
+            "x2": 56,
+            "y2": 37,
+            "stroke": "accent",
+            "stroke_width": 2
+          },
+          {
+            "type": "line",
+            "x1": 44,
+            "y1": 48,
+            "x2": 44,
+            "y2": 56,
+            "stroke": "accent",
+            "stroke_width": 2
+          },
+          {
+            "type": "circle",
+            "cx": 69,
+            "cy": 37,
+            "r": 3,
+            "fill": "highlight"
+          }
+        ]
+      },
+      "id": "disassembly",
+      "used_in": [
+        "fig-02"
+      ]
+    },
+    "precipitator": {
+      "kind": "vector",
+      "canonical": true,
+      "source": "example_vector",
+      "description": "Precipitation tank with settling metal salts",
+      "vector": {
+        "viewBox": [
+          0,
+          0,
+          100,
+          100
+        ],
+        "shapes": [
+          {
+            "type": "rect",
+            "x": 22,
+            "y": 26,
+            "w": 56,
+            "h": 40,
+            "fill": "light",
+            "stroke": "primary",
+            "stroke_width": 2.4,
+            "rx": 6
+          },
+          {
+            "type": "polygon",
+            "points": [
+              [
+                22,
+                66
+              ],
+              [
+                78,
+                66
+              ],
+              [
+                58,
+                86
+              ],
+              [
+                42,
+                86
+              ]
+            ],
+            "fill": "secondary",
+            "stroke": "primary",
+            "stroke_width": 2
+          },
+          {
+            "type": "rect",
+            "x": 24,
+            "y": 44,
+            "w": 52,
+            "h": 10,
+            "fill": "secondary"
+          },
+          {
+            "type": "circle",
+            "cx": 38,
+            "cy": 72,
+            "r": 2.4,
+            "fill": "accent"
+          },
+          {
+            "type": "circle",
+            "cx": 50,
+            "cy": 76,
+            "r": 2.2,
+            "fill": "accent"
+          },
+          {
+            "type": "circle",
+            "cx": 62,
+            "cy": 72,
+            "r": 2.4,
+            "fill": "accent"
+          }
+        ]
+      },
+      "id": "precipitator",
+      "used_in": [
+        "fig-02"
+      ]
+    },
+    "cathode_powder": {
+      "kind": "vector",
+      "canonical": true,
+      "source": "example_vector",
+      "description": "Recovered cathode precursor powder in a container",
+      "vector": {
+        "viewBox": [
+          0,
+          0,
+          100,
+          100
+        ],
+        "shapes": [
+          {
+            "type": "rect",
+            "x": 28,
+            "y": 32,
+            "w": 44,
+            "h": 48,
+            "fill": "light",
+            "stroke": "primary",
+            "stroke_width": 2.4,
+            "rx": 5
+          },
+          {
+            "type": "rect",
+            "x": 35,
+            "y": 18,
+            "w": 30,
+            "h": 16,
+            "fill": "border",
+            "stroke": "primary",
+            "stroke_width": 2,
+            "rx": 3
+          },
+          {
+            "type": "polygon",
+            "points": [
+              [
+                28,
+                80
+              ],
+              [
+                42,
+                58
+              ],
+              [
+                58,
+                80
+              ]
+            ],
+            "fill": "accent"
+          },
+          {
+            "type": "circle",
+            "cx": 38,
+            "cy": 70,
+            "r": 2,
+            "fill": "surface"
+          },
+          {
+            "type": "circle",
+            "cx": 50,
+            "cy": 64,
+            "r": 2,
+            "fill": "surface"
+          },
+          {
+            "type": "circle",
+            "cx": 60,
+            "cy": 72,
+            "r": 2,
+            "fill": "surface"
+          }
+        ]
+      },
+      "id": "cathode_powder",
+      "used_in": [
+        "fig-02",
+        "fig-03"
+      ]
+    },
+    "regenerator": {
+      "kind": "vector",
+      "canonical": true,
+      "source": "example_vector",
+      "description": "Direct regeneration reactor for spent cathode material",
+      "vector": {
+        "viewBox": [
+          0,
+          0,
+          100,
+          100
+        ],
+        "shapes": [
+          {
+            "type": "circle",
+            "cx": 50,
+            "cy": 52,
+            "r": 30,
+            "fill": "light",
+            "stroke": "primary",
+            "stroke_width": 2.4
+          },
+          {
+            "type": "circle",
+            "cx": 50,
+            "cy": 52,
+            "r": 17,
+            "fill": "secondary"
+          },
+          {
+            "type": "line",
+            "x1": 50,
+            "y1": 30,
+            "x2": 50,
+            "y2": 74,
+            "stroke": "surface",
+            "stroke_width": 2
+          },
+          {
+            "type": "line",
+            "x1": 30,
+            "y1": 52,
+            "x2": 70,
+            "y2": 52,
+            "stroke": "surface",
+            "stroke_width": 2
+          },
+          {
+            "type": "line",
+            "x1": 50,
+            "y1": 52,
+            "x2": 50,
+            "y2": 40,
+            "stroke": "surface",
+            "stroke_width": 2
+          },
+          {
+            "type": "line",
+            "x1": 50,
+            "y1": 52,
+            "x2": 61,
+            "y2": 58,
+            "stroke": "surface",
+            "stroke_width": 2
+          },
+          {
+            "type": "circle",
+            "cx": 50,
+            "cy": 52,
+            "r": 3,
+            "fill": "accent"
+          }
+        ]
+      },
+      "id": "regenerator",
+      "used_in": [
+        "fig-03"
+      ]
+    }
+  }
+}

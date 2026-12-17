@@ -1,0 +1,220 @@
+{
+  "schema_version": "figure-series-plan/v1",
+  "case_id": "EXAMPLE-BATTERY-01",
+  "style_config": "style_config.json",
+  "asset_map": "asset_map.json",
+  "revision": 1,
+  "figures": [
+    {
+      "id": "fig-01",
+      "title": "Pyrometallurgical recycling route",
+      "mode": "initial",
+      "orientation": "LR",
+      "nodes": [
+        {
+          "id": "n1",
+          "label": "Spent LIBs",
+          "subtitle": "end-of-life cells",
+          "asset_id": "spent_cell",
+          "object_id": "spent_cell",
+          "count": 2
+        },
+        {
+          "id": "n2",
+          "label": "Pyrometallurgy",
+          "subtitle": "smelting",
+          "asset_id": "furnace",
+          "object_id": "furnace",
+          "count": 1
+        },
+        {
+          "id": "n3",
+          "label": "Leaching",
+          "subtitle": "acid dissolution",
+          "asset_id": "leach_tank",
+          "object_id": "leach_tank",
+          "count": 1
+        }
+      ],
+      "edges": [
+        {
+          "from": "n1",
+          "to": "n2",
+          "label": "smelting"
+        },
+        {
+          "from": "n2",
+          "to": "n3",
+          "label": "leachate"
+        }
+      ],
+      "content_check": {
+        "required_node_count": 3,
+        "required_edge_count": 2,
+        "required_panels": 1,
+        "required_orientation": "LR",
+        "required_labels": [
+          "Spent LIBs",
+          "Pyrometallurgy",
+          "Leaching"
+        ],
+        "required_object_counts": {
+          "spent_cell": 2,
+          "furnace": 1,
+          "leach_tank": 1
+        }
+      }
+    },
+    {
+      "id": "fig-02",
+      "title": "Closed-loop hydrometallurgical route",
+      "mode": "initial",
+      "orientation": "LR",
+      "nodes": [
+        {
+          "id": "n1",
+          "label": "Spent LIBs",
+          "subtitle": "end-of-life cells",
+          "asset_id": "spent_cell",
+          "object_id": "spent_cell",
+          "count": 1
+        },
+        {
+          "id": "n2",
+          "label": "Disassembly",
+          "subtitle": "mechanical separation",
+          "asset_id": "disassembly",
+          "object_id": "disassembly",
+          "count": 1
+        },
+        {
+          "id": "n3",
+          "label": "Leaching",
+          "subtitle": "acid dissolution",
+          "asset_id": "leach_tank",
+          "object_id": "leach_tank",
+          "count": 1
+        },
+        {
+          "id": "n4",
+          "label": "Precipitation",
+          "subtitle": "Ni/Co/Mn salts",
+          "asset_id": "precipitator",
+          "object_id": "precipitator",
+          "count": 1
+        },
+        {
+          "id": "n5",
+          "label": "Cathode precursor",
+          "subtitle": "recovered material",
+          "asset_id": "cathode_powder",
+          "object_id": "cathode_powder",
+          "count": 1
+        }
+      ],
+      "edges": [
+        {
+          "from": "n1",
+          "to": "n2",
+          "label": "discharge"
+        },
+        {
+          "from": "n2",
+          "to": "n3",
+          "label": "fractions"
+        },
+        {
+          "from": "n3",
+          "to": "n4",
+          "label": "leachate"
+        },
+        {
+          "from": "n4",
+          "to": "n5",
+          "label": "precipitate"
+        }
+      ],
+      "content_check": {
+        "required_node_count": 5,
+        "required_edge_count": 4,
+        "required_panels": 1,
+        "required_orientation": "LR",
+        "required_labels": [
+          "Spent LIBs",
+          "Disassembly",
+          "Leaching",
+          "Precipitation",
+          "Cathode precursor"
+        ],
+        "required_object_counts": {
+          "spent_cell": 1,
+          "disassembly": 1,
+          "leach_tank": 1,
+          "precipitator": 1,
+          "cathode_powder": 1
+        }
+      }
+    },
+    {
+      "id": "fig-03",
+      "title": "Direct regeneration route",
+      "mode": "replaced",
+      "replaces": "fig-03-old",
+      "orientation": "LR",
+      "nodes": [
+        {
+          "id": "n1",
+          "label": "Spent LIBs",
+          "subtitle": "end-of-life cells",
+          "asset_id": "spent_cell",
+          "object_id": "spent_cell",
+          "count": 1
+        },
+        {
+          "id": "n2",
+          "label": "Direct regeneration",
+          "subtitle": "relithiation",
+          "asset_id": "regenerator",
+          "object_id": "regenerator",
+          "count": 1
+        },
+        {
+          "id": "n3",
+          "label": "Cathode precursor",
+          "subtitle": "recovered material",
+          "asset_id": "cathode_powder",
+          "object_id": "cathode_powder",
+          "count": 1
+        }
+      ],
+      "edges": [
+        {
+          "from": "n1",
+          "to": "n2",
+          "label": "cathode fraction"
+        },
+        {
+          "from": "n2",
+          "to": "n3",
+          "label": "regenerated material"
+        }
+      ],
+      "content_check": {
+        "required_node_count": 3,
+        "required_edge_count": 2,
+        "required_panels": 1,
+        "required_orientation": "LR",
+        "required_labels": [
+          "Spent LIBs",
+          "Direct regeneration",
+          "Cathode precursor"
+        ],
+        "required_object_counts": {
+          "spent_cell": 1,
+          "regenerator": 1,
+          "cathode_powder": 1
+        }
+      }
+    }
+  ]
+}

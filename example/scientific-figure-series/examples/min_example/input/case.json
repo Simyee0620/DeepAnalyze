@@ -1,0 +1,118 @@
+{
+  "case_id": "EXAMPLE-BATTERY-01",
+  "title": "Battery recycling figure series",
+  "language": "en",
+  "style_spec": {
+    "description": "Academic flat vector-style icons with a restrained blue/teal/amber palette, dark outlines and white cards.",
+    "reference_image": null
+  },
+  "assets": [
+    {
+      "id": "spent_cell",
+      "name": "End-of-life lithium-ion battery pack with several cells",
+      "source": "vector:example"
+    },
+    {
+      "id": "furnace",
+      "name": "High-temperature pyrometallurgical furnace",
+      "source": "vector:example"
+    },
+    {
+      "id": "leach_tank",
+      "name": "Leaching tank with acid solution and bubbles",
+      "source": "vector:example"
+    },
+    {
+      "id": "disassembly",
+      "name": "Mechanical disassembly and separation stage",
+      "source": "vector:example"
+    },
+    {
+      "id": "precipitator",
+      "name": "Precipitation tank with settling metal salts",
+      "source": "vector:example"
+    },
+    {
+      "id": "cathode_powder",
+      "name": "Recovered cathode precursor powder in a container",
+      "source": "vector:example"
+    },
+    {
+      "id": "regenerator",
+      "name": "Direct regeneration reactor for spent cathode material",
+      "source": "vector:example"
+    }
+  ],
+  "source_figures": [
+    "fig-01",
+    "fig-02",
+    "fig-03"
+  ],
+  "figures": [
+    {
+      "id": "fig-01",
+      "title": "Pyrometallurgical recycling route",
+      "operation": "new",
+      "orientation": "LR",
+      "objects": [
+        "spent_cell",
+        "furnace",
+        "leach_tank"
+      ],
+      "required_labels": [
+        "Spent LIBs",
+        "Pyrometallurgy",
+        "Leaching"
+      ]
+    },
+    {
+      "id": "fig-02",
+      "title": "Closed-loop hydrometallurgical route",
+      "operation": "new",
+      "orientation": "LR",
+      "objects": [
+        "spent_cell",
+        "disassembly",
+        "leach_tank",
+        "precipitator",
+        "cathode_powder"
+      ],
+      "required_labels": [
+        "Spent LIBs",
+        "Disassembly",
+        "Leaching",
+        "Precipitation",
+        "Cathode precursor"
+      ]
+    },
+    {
+      "id": "fig-03",
+      "title": "Direct regeneration route",
+      "operation": "replace",
+      "replaces": "fig-03-old",
+      "orientation": "LR",
+      "objects": [
+        "spent_cell",
+        "regenerator",
+        "cathode_powder"
+      ],
+      "required_labels": [
+        "Spent LIBs",
+        "Direct regeneration",
+        "Cathode precursor"
+      ]
+    }
+  ],
+  "must_preserve": [
+    "node labels",
+    "left-to-right orientation",
+    "object counts",
+    "panel count and content order"
+  ],
+  "output_contract": {
+    "figures": "SVG and PNG for every figure",
+    "style_config": "reusable style configuration",
+    "asset_mapping": "reusable object-to-asset mapping",
+    "case_id": "case identifier"
+  }
+}

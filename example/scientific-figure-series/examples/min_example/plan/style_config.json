@@ -1,0 +1,158 @@
+{
+  "schema_version": "figure-series-style/v1",
+  "style_id": "example-battery-series",
+  "name": "Example: academic flat battery-recycling series",
+  "locked": true,
+  "source": "example",
+  "canvas": {
+    "width": 1800,
+    "height": 600,
+    "background": "#FFFFFF",
+    "preview_scale": 2
+  },
+  "palette": {
+    "ink": "#1F2937",
+    "muted": "#64748B",
+    "primary": "#245B8A",
+    "secondary": "#2A9D8F",
+    "accent": "#E9C46A",
+    "highlight": "#D97757",
+    "surface": "#FFFFFF",
+    "panel": "#F8FAFC",
+    "light": "#EAF2F8",
+    "border": "#CBD5E1",
+    "connector": "#334155"
+  },
+  "typography": {
+    "font_family": "Arial",
+    "svg_font_family": "Arial, 'Noto Sans SC', 'Microsoft YaHei', 'DejaVu Sans', sans-serif",
+    "font_files": [
+      "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+      "/usr/share/fonts/truetype/liberation2/LiberationSans-Regular.ttf",
+      "C:/Windows/Fonts/arial.ttf",
+      "C:/Windows/Fonts/msyh.ttc"
+    ],
+    "bold_font_files": [
+      "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+      "/usr/share/fonts/truetype/liberation2/LiberationSans-Bold.ttf",
+      "C:/Windows/Fonts/arialbd.ttf",
+      "C:/Windows/Fonts/msyhbd.ttc"
+    ],
+    "cjk_font_files": [
+      "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
+      "/usr/share/fonts/truetype/noto/NotoSansCJK-Regular.ttc",
+      "C:/Windows/Fonts/msyh.ttc",
+      "C:/Windows/Fonts/NotoSansSC-VF.ttf"
+    ],
+    "cjk_bold_font_files": [
+      "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc",
+      "/usr/share/fonts/truetype/noto/NotoSansCJK-Bold.ttc",
+      "C:/Windows/Fonts/msyhbd.ttc"
+    ],
+    "line_height": 1.28,
+    "roles": {
+      "title": {
+        "size": 38,
+        "weight": "bold"
+      },
+      "subtitle": {
+        "size": 22,
+        "weight": "normal"
+      },
+      "panel_label": {
+        "size": 30,
+        "weight": "bold"
+      },
+      "panel_title": {
+        "size": 24,
+        "weight": "bold"
+      },
+      "body": {
+        "size": 22,
+        "weight": "normal"
+      },
+      "node_label": {
+        "size": 19,
+        "weight": "semibold"
+      },
+      "node_subtitle": {
+        "size": 14,
+        "weight": "normal"
+      },
+      "edge_label": {
+        "size": 18,
+        "weight": "normal"
+      },
+      "caption": {
+        "size": 16,
+        "weight": "normal"
+      },
+      "badge": {
+        "size": 14,
+        "weight": "bold"
+      }
+    }
+  },
+  "node": {
+    "width": 210,
+    "height": 205,
+    "radius": 18,
+    "padding": 14,
+    "icon_size": 88,
+    "label_gap": 10,
+    "fill": "surface",
+    "stroke": "border",
+    "stroke_width": 2.5,
+    "label_color": "ink",
+    "subtitle_color": "muted",
+    "default_kind": "card"
+  },
+  "panel": {
+    "padding": 20,
+    "header_height": 46,
+    "radius": 16,
+    "fill": "panel",
+    "stroke": "border",
+    "stroke_width": 1.5,
+    "label_color": "primary",
+    "title_color": "ink"
+  },
+  "connectors": {
+    "stroke": "connector",
+    "width": 3,
+    "arrow_size": 14,
+    "dash": [
+      9,
+      6
+    ],
+    "label_color": "ink",
+    "label_background": "surface",
+    "label_padding": 6,
+    "label_radius": 6
+  },
+  "layout": {
+    "orientation": "LR",
+    "column_gap": 104,
+    "row_gap": 50,
+    "panel_gap": 28,
+    "canvas_padding": 36,
+    "title_band": 78,
+    "panel_header_height": 46,
+    "grid_cols": 3,
+    "panel_cols": 2
+  },
+  "assets": {
+    "background_removal": true,
+    "max_edge": 512,
+    "icon_fill": "surface",
+    "icon_fit": "contain"
+  },
+  "prompt": {
+    "style_anchor": "A consistent academic scientific illustration series for a paper. Flat vector-like rendering, simple geometric forms, consistent clean dark outlines, flat solid fills, no gradients, no 3D perspective, no photorealism, no shadows, no textures, no watermarks and no typography.",
+    "object_prefix": "Draw exactly one isolated scientific object:",
+    "object_suffix": "Single object only, centered, complete, uncropped, isolated on a plain white background, no labels, no arrows, no frames, no extra objects, no people. Follow the supplied reference style and the locked palette exactly.",
+    "negative": "text, letters, numbers, labels, captions, watermark, logo, multiple panels, collage, background scenery, 3D render, photorealistic, glossy, heavy shadows, gradients, text artifacts, extra objects",
+    "aspect_ratio": "1:1",
+    "seed": 20261217
+  }
+}
