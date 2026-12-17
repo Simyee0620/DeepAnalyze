@@ -1,0 +1,11 @@
+# Required for the core pipeline
+python-pptx>=1.0
+pypdf>=4.0
+Pillow>=9.0
+
+# Optional: DOCX paper inputs
+python-docx>=1.0
+
+# Optional: local PDF rendering/extraction fallback; poppler/LibreOffice can be
+# used instead when their executables are available.
+pymupdf>=1.24

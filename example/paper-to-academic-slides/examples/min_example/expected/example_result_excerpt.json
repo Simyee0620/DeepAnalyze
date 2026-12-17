@@ -1,0 +1,369 @@
+{
+ "_is_example": true,
+ "_warning": "ILLUSTRATIVE EXCERPT of a local run on the synthetic text-only example. It is NOT a formal fixed-case result and NOT a platform score. The example intentionally has no PPTX template or figure file; template compliance is therefore partial.",
+ "case_id": "EXAMPLE-PAPER2PPT-001-NOT-A-FORMAL-CASE",
+ "status": {
+  "overall": "partial",
+  "case_id": "EXAMPLE-PAPER2PPT-001-NOT-A-FORMAL-CASE",
+  "completed": [
+   "case_id",
+   "paper_extraction",
+   "slide_plan",
+   "editable_pptx",
+   "evidence_map",
+   "speaker_notes",
+   "renders",
+   "template_preservation",
+   "version_history",
+   "page_diff",
+   "run_log"
+  ],
+  "unmet": [
+   {
+    "item": "template_resolved",
+    "reason": "A default template was used because no editable template was resolved."
+   }
+  ],
+  "warnings": [],
+  "critical": [],
+  "render": {
+   "status": "complete",
+   "pdf": "main.pdf",
+   "images": 6,
+   "pages": 6
+  },
+  "visual_review": {
+   "required": true,
+   "status": "passed",
+   "recorded": true,
+   "note": "Example visual inspection: default-template pages fit; evidence and source footers present. Template absent by design."
+  },
+  "counts": {
+   "slides": 6,
+   "figures": 0,
+   "tables": 0,
+   "evidence_anchors": 13,
+   "versions": 1,
+   "questions": null
+  },
+  "summary": "Deck built from inline paper, 6 slides; render complete."
+ },
+ "contract_source": "case.output_contract",
+ "contract_keys": [
+  "editable_presentation",
+  "page_evidence",
+  "renders_and_version",
+  "status"
+ ],
+ "contract_bindings": {
+  "editable_presentation": [
+   "editable_presentation",
+   "filled"
+  ],
+  "page_evidence": [
+   "page_evidence",
+   "filled"
+  ],
+  "renders_and_version": [
+   "renders_and_version",
+   "filled"
+  ],
+  "status": [
+   "status",
+   "filled"
+  ]
+ },
+ "paper": {
+  "title": "Synthetic study of a plant treatment on biomass",
+  "authors": [
+   "Alice Zhang",
+   "Bob Li"
+  ],
+  "venue": "Synthetic Journal",
+  "year": 2026,
+  "doi": "10.0000/example.paper2slides.001",
+  "source_path": null,
+  "source_sha256": null,
+  "page_count": 1,
+  "source_kind": "inline",
+  "sections": [
+   {
+    "title": "摘要",
+    "page": 1,
+    "level": 1,
+    "heading": "摘要",
+    "kind": "abstract"
+   },
+   {
+    "title": "引言",
+    "page": 1,
+    "level": 1,
+    "heading": "1 引言",
+    "kind": "introduction"
+   },
+   {
+    "title": "方法",
+    "page": 1,
+    "level": 1,
+    "heading": "2 方法",
+    "kind": "methods"
+   },
+   {
+    "title": "结果",
+    "page": 1,
+    "level": 1,
+    "heading": "3 结果",
+    "kind": "results"
+   },
+   {
+    "title": "讨论",
+    "page": 1,
+    "level": 1,
+    "heading": "4 讨论",
+    "kind": "discussion"
+   },
+   {
+    "title": "结论",
+    "page": 1,
+    "level": 1,
+    "heading": "5 结论",
+    "kind": "conclusion"
+   }
+  ],
+  "n_visuals": 0,
+  "n_figures": 0,
+  "n_tables": 0,
+  "warnings": [],
+  "textless_pages": [],
+  "needs_ocr": false,
+  "abstract": "植物处理是否能在不增加水耗的前提下提高生物量，仍不清楚。本文研究一种复合处理对生物量和水分利用效率的影响，并比较单独处理与联合处理的效果。我们假设联合处理会产生协同增益，但该假设尚未验证。"
+ },
+ "version_history": {
+  "current": "v001",
+  "versions": [
+   {
+    "version_id": "v001",
+    "change_note": "Initial build",
+    "slide_count": 6,
+    "previous_version": null,
+    "rollback": null
+   }
+  ],
+  "rollbacks": []
+ },
+ "slides": [
+  {
+   "slide_id": "S01",
+   "slide_number": 1,
+   "type": "title",
+   "title": "Synthetic study of a plant treatment on biomass",
+   "bullets": [],
+   "support": "not_applicable",
+   "evidence": [],
+   "notes_chars": 56,
+   "layout": "Title Slide",
+   "rendered_preview": "renders\\slide_001.png"
+  },
+  {
+   "slide_id": "S02",
+   "slide_number": 2,
+   "type": "problem",
+   "title": "提高作物生物量是粮食安全的重要问题",
+   "bullets": [
+    "本文旨在检验联合处理相对于单独处理的增益，并评估其代价。",
+    "然而，单独处理往往效果有限，联合处理是否协同仍不清楚。"
+   ],
+   "support": "supported",
+   "evidence": [
+    {
+     "page": 1,
+     "section": "引言",
+     "quote": "提高作物生物量是粮食安全的重要问题。"
+    },
+    {
+     "page": 1,
+     "section": "引言",
+     "quote": "本文旨在检验联合处理相对于单独处理的增益，并评估其代价。"
+    },
+    {
+     "page": 1,
+     "section": "引言",
+     "quote": "然而，单独处理往往效果有限，联合处理是否协同仍不清楚。"
+    }
+   ],
+   "notes_chars": 57,
+   "layout": "Title and Content",
+   "rendered_preview": "renders\\slide_002.png"
+  },
+  {
+   "slide_id": "S03",
+   "slide_number": 3,
+   "type": "approach",
+   "title": "我们使用标准方法测定地上生物量和水分利用效率",
+   "bullets": [
+    "数据分析采用线性混合模型，结果以均值±标准差表示。",
+    "本研究采用随机区组设计，共设置三个处理组，每组 8 个样地。"
+   ],
+   "support": "supported",
+   "evidence": [
+    {
+     "page": 1,
+     "section": "方法",
+     "quote": "我们使用标准方法测定地上生物量和水分利用效率，并在收获期记录样地。"
+    },
+    {
+     "page": 1,
+     "section": "方法",
+     "quote": "数据分析采用线性混合模型，结果以均值±标准差表示。"
+    },
+    {
+     "page": 1,
+     "section": "方法",
+     "quote": "本研究采用随机区组设计，共设置三个处理组，每组 8 个样地。"
+    }
+   ],
+   "notes_chars": 58,
+   "layout": "Title and Content",
+   "rendered_preview": "renders\\slide_003.png"
+  },
+  {
+   "slide_id": "S04",
+   "slide_number": 4,
+   "type": "results",
+   "title": "联合处理使生物量提高了 78%",
+   "bullets": [
+    "联合处理的水分利用效率为 2.8 g/kg，仅比单独处理高 5%，差异不显著。"
+   ],
+   "support": "supported",
+   "evidence": [
+    {
+     "page": 1,
+     "section": "结果",
+     "quote": "与对照组相比，联合处理使生物量提高了 78%，且差异显著（p < 0.01）。"
+    },
+    {
+     "page": 1,
+     "section": "结果",
+     "quote": "联合处理的水分利用效率为 2.8 g/kg，仅比单独处理高 5%，差异不显著。"
+    }
+   ],
+   "notes_chars": 81,
+   "layout": "Title and Content",
+   "rendered_preview": "renders\\slide_004.png"
+  },
+  {
+   "slide_id": "S05",
+   "slide_number": 5,
+   "type": "limitations",
+   "title": "该研究的局限包括样本量较小、仅观察了一个生长季",
+   "bullets": [
+    "未来工作需要在多地点和多年份验证这些结果。"
+   ],
+   "support": "supported",
+   "evidence": [
+    {
+     "page": 1,
+     "section": "讨论",
+     "quote": "该研究的局限包括样本量较小、仅观察了一个生长季，以及未测量土壤养分。"
+    },
+    {
+     "page": 1,
+     "section": "讨论",
+     "quote": "未来工作需要在多地点和多年份验证这些结果。"
+    }
+   ],
+   "notes_chars": 60,
+   "layout": "Title and Content",
+   "rendered_preview": "renders\\slide_005.png"
+  },
+  {
+   "slide_id": "S06",
+   "slide_number": 6,
+   "type": "conclusion",
+   "title": "联合处理提高了生物量",
+   "bullets": [
+    "总之，联合处理在该试验中显著提高了生物量，而水分利用效率仅小幅变化。",
+    "植物处理是否能在不增加水耗的前提下提高生物量，仍不清楚。"
+   ],
+   "support": "supported",
+   "evidence": [
+    {
+     "page": 1,
+     "section": "讨论",
+     "quote": "结果表明联合处理提高了生物量，但水分利用效率的增益有限。"
+    },
+    {
+     "page": 1,
+     "section": "结论",
+     "quote": "总之，联合处理在该试验中显著提高了生物量，而水分利用效率仅小幅变化。"
+    },
+    {
+     "page": 1,
+     "section": "摘要",
+     "quote": "植物处理是否能在不增加水耗的前提下提高生物量，仍不清楚。"
+    }
+   ],
+   "notes_chars": 75,
+   "layout": "Title and Content",
+   "rendered_preview": "renders\\slide_006.png"
+  }
+ ],
+ "evidence_summary": {
+  "n_slides": 6,
+  "n_quotes": 13,
+  "n_quotes_verified": 13,
+  "unsupported_quote_fraction": 0.0,
+  "numbers_checked": 4,
+  "unsupported_numbers": 0,
+  "supported_slides": 5,
+  "partial_slides": 0,
+  "missing_slides": 0,
+  "not_applicable_slides": 1
+ },
+ "template_audit": {
+  "mode": "template_layouts",
+  "template_path": "D:\\dsh work\\_scratch\\p2s-example\\work\\default_template.pptx",
+  "starting_deck_path": null,
+  "base_slide_count": 0,
+  "default_template_used": true,
+  "template_preserved": true,
+  "warnings": [
+   "No editable template was found; a default 16:9 editable template was generated. Template compliance is partial."
+  ]
+ },
+ "renders": {
+  "status": "complete",
+  "pdf": "main.pdf",
+  "image_count": 6,
+  "page_count": 6,
+  "slide_images": [
+   "renders\\slide_001.png",
+   "renders\\slide_002.png",
+   "renders\\slide_003.png",
+   "renders\\slide_004.png",
+   "renders\\slide_005.png",
+   "renders\\slide_006.png"
+  ]
+ },
+ "page_diff": {
+  "pages_before": 0,
+  "pages_after": 6,
+  "pages_added": 6,
+  "pages_removed": 0,
+  "pages_changed": 0,
+  "pages_unchanged": 0,
+  "fields_changed": {}
+ },
+ "qa": {
+  "passed": false,
+  "checks_total": 26,
+  "unmet": [
+   {
+    "item": "template_resolved",
+    "reason": "A default template was used because no editable template was resolved."
+   }
+  ],
+  "warnings": []
+ },
+ "reproduce": "See package scripts/paper2slides.py and reproduce.md written by the run."
+}
