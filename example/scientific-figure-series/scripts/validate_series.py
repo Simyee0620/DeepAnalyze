@@ -361,6 +361,30 @@ def main() -> int:
         checks["contract_present"] = sorted(k for k in result.keys())
     elif args.require_result:
         errors.append("result.json is not an object")
+    # Source-label audit (when a source SVG / OCR / labels sidecar was available).
+    audit_path = out / "content_audit_report.json"
+    if audit_path.exists():
+        try:
+            audit = load_json(audit_path)
+            if isinstance(audit, dict):
+                checks["content_audit"] = {
+                    "status": audit.get("status"),
+                    "summary": audit.get("summary") or {},
+                }
+                status_audit = audit.get("status")
+                if status_audit == "fail":
+                    errors.append("Source-label content audit failed: one or more source labels are missing from the output.")
+                    for item in audit.get("figures") or []:
+                        for label in item.get("missing") or []:
+                            errors.append(f"content audit: missing source label in {item.get('figure_id')}: {label!r}")
+                elif status_audit == "warn":
+                    warnings.append("Source-label content audit has warnings; inspect missing OCR/extra labels.")
+                elif status_audit == "unavailable":
+                    warnings.append("Source-label content audit is unavailable (no source figure / OCR / labels sidecar).")
+        except Exception as exc:
+            errors.append(f"content_audit_report.json cannot be read: {exc}")
+    else:
+        warnings.append("content_audit_report.json not found; source-label comparison was not performed")
     # basic style lock checks
     checks.update({
         "style_id": style_id,

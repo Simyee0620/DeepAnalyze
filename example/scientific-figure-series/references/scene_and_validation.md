@@ -88,6 +88,10 @@ and height default to the style canvas.
 - `kind`: `arrow` (default), `line`, `dashed`, `bidirectional`, `inhibit`.
 - `label` is exact; it is wrapped and drawn on a background at the path
   midpoint. Leave enough column/row gap when labels are present.
+- For automatically laid-out graphs the renderer reserves room for edge-label
+  widths; for explicit coordinates it wraps a horizontal label to the clear gap
+  between cards. If a long label still crowds the figure, enlarge the canvas or
+  move labels explicitly; do not delete required text.
 - `from_side`/`to_side` may be `left`, `right`, `top`, `bottom`; otherwise sides
   are chosen from node centers.
 - Edges are drawn behind nodes; avoid letting a label collide with a node.
@@ -107,6 +111,8 @@ and height default to the style canvas.
 
 - If panels omit geometry, they are arranged by `panel_cols` (default 2 when
   >1) in the figure content area.
+- `panel_layout: "horizontal"|"vertical"`, `panel_cols` and `panel_rows` provide
+  explicit automatic-panel control when panel x/y/w/h are omitted.
 - A panel header is created when label/title exists; its height grows if the
   title wraps. Node coordinates are relative to the panel content area.
 - If there are no panels, figure-level `nodes`/`edges` use one implicit content
@@ -181,6 +187,9 @@ while object art is a canonical raster asset.
 - no label overflow reported by the build;
 - `result.json` exists when `--require-result`, has `case_id` and every
   `output_contract` field, plus the contract fields echo.
+- `content_audit_report.json` (when run) is valid; missing source labels fail
+  except OCR-only misses, which remain warnings; unavailable audits remain
+  warnings rather than false passes.
 
 Validation emits `pass`/`warn`/`fail`, errors/warnings and metrics. It checks
 structure and declared preservation; it is **not** a substitute for visually
@@ -205,6 +214,7 @@ Typical final files:
   series_plan.json
   validation_report.json
   build_summary.json
+  content_audit_report.json
   figures/fig-01.svg
   figures/fig-01.png
   assets/<canonical-object>.png
@@ -212,3 +222,15 @@ Typical final files:
 
 The case's `output_contract` may name different files; honor it and put those
 names in the plan or result where required.
+
+## Source-label audit
+
+`audit_content.py` resolves each figure's `source_figure` (or a case-level
+source mapping), extracts labels from SVG `<text>`, optionally OCRs raster
+sources with `pytesseract`, and accepts labels from `--labels-file` / a
+`.labels.json` or `.labels.txt` sidecar. It compares those labels with the
+output plan's visible text (titles, node labels/subtitles, edge labels, panel
+labels/texts and legend labels). Missing labels from SVG/sidecar/case are
+errors; OCR misses are warnings; no source/label source is `unavailable`, not a
+pass. The result is written to `/app/output/content_audit_report.json` and is
+included in validation and the final result.

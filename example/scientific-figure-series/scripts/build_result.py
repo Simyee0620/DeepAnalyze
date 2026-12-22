@@ -170,6 +170,19 @@ def main() -> int:
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "generated_with": "scientific-figure-series Skill / figure-series style lock",
     }
+    audit_path = out / "content_audit_report.json"
+    if audit_path.exists():
+        try:
+            audit = load_json(audit_path)
+            result["content_audit"] = {
+                "path": "content_audit_report.json",
+                "status": audit.get("status") if isinstance(audit, dict) else None,
+                "summary": (audit.get("summary") if isinstance(audit, dict) else None),
+            }
+            result["files"]["content_audit"] = "content_audit_report.json"
+            result["outputs"]["content_audit"] = "content_audit_report.json"
+        except Exception:
+            pass
     # Preserve a result template if the case provides one.
     template = case.get("result_template") if isinstance(case, dict) else None
     if isinstance(template, dict):
@@ -191,6 +204,8 @@ def main() -> int:
             result[field] = "asset_map.json"
         elif "figure" in lname or "image" in lname:
             result[field] = figure_entries
+        elif "audit" in lname:
+            result[field] = result.get("content_audit") or "content_audit_report.json"
         elif "content" in lname or "preserv" in lname:
             result[field] = preserved
         elif "valid" in lname:

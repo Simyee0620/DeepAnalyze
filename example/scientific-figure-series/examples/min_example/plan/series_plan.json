@@ -63,7 +63,8 @@
           "furnace": 1,
           "leach_tank": 1
         }
-      }
+      },
+      "source_figure": "../input/source/fig-01.svg"
     },
     {
       "id": "fig-02",
@@ -153,7 +154,8 @@
           "precipitator": 1,
           "cathode_powder": 1
         }
-      }
+      },
+      "source_figure": "../input/source/fig-02.svg"
     },
     {
       "id": "fig-03",
@@ -214,7 +216,8 @@
           "regenerator": 1,
           "cathode_powder": 1
         }
-      }
+      },
+      "source_figure": "../input/source/fig-03.svg"
     }
   ]
 }

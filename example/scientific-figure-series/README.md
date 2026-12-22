@@ -26,6 +26,8 @@ score. Runtime figures are generated during evaluation.
   drawings and style rules.
 - An AI agent that would otherwise ask a text-to-image model to redraw a whole
   graph and thereby change labels, counts, arrows or layout.
+- A figure that must match a source figure's labels; source SVG text and optional
+  raster OCR/sidecar labels can be audited against the generated output.
 
 The Skill separates three concerns:
 
@@ -49,7 +51,10 @@ python3 -B /skills/weekly-skill/scripts/intake_case.py \
 python3 -B /skills/weekly-skill/scripts/build_series.py \
   --plan /app/work/series_plan.json --case /input/case.json --out /app/output
 
-# 3. Structural/content/contract validation; then build the contract-shaped result
+# 3. Audit source labels, validate structure/content/contract, then build result
+python3 -B /skills/weekly-skill/scripts/audit_content.py \
+  --case /input/case.json --plan /app/work/series_plan.json \
+  --out /app/output --work /app/work
 python3 -B /skills/weekly-skill/scripts/validate_series.py \
   --case /input/case.json --plan /app/work/series_plan.json --out /app/output
 python3 -B /skills/weekly-skill/scripts/build_result.py \
@@ -92,6 +97,7 @@ scripts/intake_case.py                  Compact, non-interpreting report of unkn
 scripts/build_series.py                 Compose editable SVG + PNG from a scene plan
 scripts/normalize_asset.py              Background removal, trim, resize, palette hints
 scripts/asset_prompt_pack.py            Fixed style prompts for missing object assets
+scripts/audit_content.py                Source-label vs output-label comparison
 scripts/validate_series.py              Content, asset reuse, style and contract checks
 scripts/build_result.py                 Result.json builder (contract-aware)
 scripts/figureseries.py                 Renderer/style/font/scene core library
@@ -122,6 +128,9 @@ The renderer:
 - supports multiple panels with labels/titles, standalone text, explicit
   coordinates, LR/TB orientation, optional legend boxes and 2× PNG preview
   scale;
+- fits edge labels into the clear gap between cards (and auto-layout reserves
+  label space); `panel_layout`/`panel_cols`/`panel_rows` control automatic panel
+  grids; legend/node overlap is reported as a warning;
 - embeds raster/SVG image assets in SVG and composites them into PNG;
 - writes plain editable SVG (shapes, text, groups, embedded images, arrow
   markers); labels stay as real `<text>` elements.
@@ -140,7 +149,13 @@ Local tests are **not official fixed-case or hidden scores**:
 - Example: 3/3 figures produced real SVG and PNG, validation `pass` with no
   errors/warnings after `result.json`; 11 nodes, 8 edges, 7 canonical assets,
   zero label overflows, exact required labels/object counts, one asset per
-  logical object; visual inspection of the three rendered figures.
+  logical object; visual inspection of the three rendered figures. Source SVG
+  labels audit: 32 labels, 32/32 coverage, no missing/extra labels.
+- Content-audit negative test: changing one node label from `Pyrometallurgy` to
+  `Pyro processing` produced `audit_status=fail`, one missing source label and
+  one extra label.
+- Long-label test: a 4-node flow with three long edge labels expanded its gaps,
+  wrapped labels inside the gaps and rendered without label overflow.
 - Reuse test: added `fig-04` using the identical style config and asset map
   (`mode: added`); 4/4 figures rendered and content validation passed with 15
   nodes and 11 edges, without redefining any canonical asset.

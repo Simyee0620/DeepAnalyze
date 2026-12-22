@@ -47,6 +47,8 @@ Create `/app/work/case_mapping.json`:
 Map:
 
 - each required figure/output to `figures[].id` and output paths;
+- each existing/input figure to `figures[].source_figure` (and, for a
+  replacement, `replaces`); the label audit uses this path;
 - each logical object to an `asset_id` and required count;
 - each exact label/name/panel/edge to the plan;
 - style fields to the style config;
@@ -132,3 +134,26 @@ Content check:
 
 The example in `examples/min_example` is a complete synthetic mapping; adapt
 its shape, not its scientific content.
+
+## 7. Source labels and audit
+
+For content preservation, run the label audit after building:
+
+```bash
+python3 -B /skills/weekly-skill/scripts/audit_content.py \
+  --case /input/case.json --plan /app/work/series_plan.json \
+  --out /app/output --work /app/work
+```
+
+It can read:
+
+- SVG source `<text>` labels;
+- optional `pytesseract` OCR for raster sources;
+- `<source>.labels.json` / `.labels.txt` sidecars;
+- `--labels-file mapping.json`, where the agent can place labels transcribed by
+  a runtime vision/OCR tool. The mapping may be keyed by figure ID, source path,
+  or contain a `figures` object.
+
+Missing labels from a reliable SVG/sidecar/case source must be fixed. OCR misses
+are warnings. If the audit is `unavailable`, the plan's `content_check` still
+applies, but don't claim source-label coverage.

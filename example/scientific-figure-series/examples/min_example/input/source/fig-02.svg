@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="760" viewBox="0 0 1400 760">
+  <rect width="1400" height="760" fill="#FFFFFF"/>
+  <g font-family="Arial, sans-serif" fill="#1F2937">
+    <text x="700" y="64" text-anchor="middle" font-size="36">Closed-loop hydrometallurgical route</text>
+    <text x="150" y="350" text-anchor="middle" font-size="24">Spent LIBs</text>
+    <text x="150" y="382" text-anchor="middle" font-size="16">end-of-life cells</text>
+    <text x="420" y="350" text-anchor="middle" font-size="24">Disassembly</text>
+    <text x="420" y="382" text-anchor="middle" font-size="16">mechanical separation</text>
+    <text x="690" y="350" text-anchor="middle" font-size="24">Leaching</text>
+    <text x="690" y="382" text-anchor="middle" font-size="16">acid dissolution</text>
+    <text x="960" y="350" text-anchor="middle" font-size="24">Precipitation</text>
+    <text x="960" y="382" text-anchor="middle" font-size="16">Ni/Co/Mn salts</text>
+    <text x="1230" y="350" text-anchor="middle" font-size="24">Cathode precursor</text>
+    <text x="1230" y="382" text-anchor="middle" font-size="16">recovered material</text>
+    <text x="285" y="320" text-anchor="middle" font-size="16">discharge</text>
+    <text x="555" y="320" text-anchor="middle" font-size="16">fractions</text>
+    <text x="825" y="320" text-anchor="middle" font-size="16">leachate</text>
+    <text x="1095" y="320" text-anchor="middle" font-size="16">precipitate</text>
+  </g>
+</svg>

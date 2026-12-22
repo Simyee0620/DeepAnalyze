@@ -8,6 +8,9 @@ the organizer's fixed cases and does not carry an official score.
 - `input/case.json` — a made-up battery-recycling series specification
   (style text, seven object assets, three figure targets, must-preserve notes
   and an output contract).
+- `input/source/fig-01.svg`, `fig-02.svg`, `fig-03.svg` — minimal text-only
+  source-figure stand-ins used to test source-label auditing. They are not
+  images of real experiments.
 - `plan/style_config.json` — a locked academic-flat style for this fictional
   series.
 - `plan/asset_map.json` — seven inline vector objects. Keeping them vector means
@@ -39,6 +42,11 @@ python3 -B scripts/validate_series.py \
   --plan examples/min_example/plan/series_plan.json \
   --out /tmp/series-example
 
+python3 -B scripts/audit_content.py \
+  --case examples/min_example/input/case.json \
+  --plan examples/min_example/plan/series_plan.json \
+  --out /tmp/series-example --work examples/min_example/plan
+
 python3 -B scripts/build_result.py \
   --case examples/min_example/input/case.json \
   --plan examples/min_example/plan/series_plan.json \
@@ -65,7 +73,9 @@ With the package's tested renderer:
 - no label overflow;
 - every logical object used one asset ID across all figures;
 - `fig-03` is a replacement; the same style/asset map remains the source of
-  truth.
+  truth;
+- the source SVG audit found 32 labels and 32/32 coverage with no missing or
+  extra labels.
 
 The example does **not** exercise actual image generation. Use
 `asset_prompt_pack.py` for missing objects and `normalize_asset.py` after an

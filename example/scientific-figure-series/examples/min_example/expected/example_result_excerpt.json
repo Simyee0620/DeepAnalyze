@@ -7,7 +7,7 @@
       "id": "fig-01",
       "title": "Pyrometallurgical recycling route",
       "mode": "initial",
-      "source_figure": "",
+      "source_figure": "../input/source/fig-01.svg",
       "svg": "figures/fig-01.svg",
       "png": "figures/fig-01.png",
       "node_count": 3,
@@ -17,7 +17,7 @@
       "id": "fig-02",
       "title": "Closed-loop hydrometallurgical route",
       "mode": "initial",
-      "source_figure": "",
+      "source_figure": "../input/source/fig-02.svg",
       "svg": "figures/fig-02.svg",
       "png": "figures/fig-02.png",
       "node_count": 5,
@@ -27,7 +27,7 @@
       "id": "fig-03",
       "title": "Direct regeneration route",
       "mode": "replaced",
-      "source_figure": "",
+      "source_figure": "../input/source/fig-03.svg",
       "svg": "figures/fig-03.svg",
       "png": "figures/fig-03.png",
       "node_count": 3,
@@ -38,6 +38,20 @@
   "asset_mapping": "asset_map.json",
   "series_plan": "series_plan.json",
   "validation_report": "validation_report.json",
+  "content_audit": {
+    "path": "content_audit_report.json",
+    "status": "pass",
+    "summary": {
+      "figure_count": 3,
+      "figures_with_source_labels": 3,
+      "source_labels": 32,
+      "missing_total": 0,
+      "coverage": 1.0,
+      "label_sources": [
+        "svg"
+      ]
+    }
+  },
   "content_preservation": {
     "figure_count": 3,
     "node_count": 11,
@@ -51,6 +65,7 @@
   "limitations": [
     "Synthetic example; no hidden organizer cases were available locally.",
     "No image-generation model was used; the seven objects are inline vector assets.",
+    "The source SVGs are minimal text-only stand-ins used to test label auditing.",
     "Runtime PNGs are not stored in the text-only submission package."
   ]
 }

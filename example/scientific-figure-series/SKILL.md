@@ -100,6 +100,11 @@ Create `/app/work/case_mapping.json` (or notes in `series_plan.json`) with:
 If names are ambiguous, record the assumption in `case_mapping.json`; do not
 silently invent. `references/case_adapter.md` has a fill-in mapping template.
 
+For every figure that has an existing source figure, record its exact path in
+`figures[].source_figure` (or provide `source_labels` / a labels sidecar). These
+paths power the source-label audit in Step 6; they are not used to copy the old
+style.
+
 ## Step 2 — Establish and lock the visual system
 
 Use `/skills/weekly-skill/assets/default_style.json` only as a fallback and as
@@ -316,6 +321,10 @@ Inspect the **actual** outputs with the image viewer. Check:
 Then validate:
 
 ```bash
+python3 -B /skills/weekly-skill/scripts/audit_content.py \
+  --case /input/case.json --plan /app/work/series_plan.json \
+  --out /app/output --work /app/work
+
 python3 -B /skills/weekly-skill/scripts/validate_series.py \
   --case /input/case.json --plan /app/work/series_plan.json \
   --out /app/output
@@ -334,6 +343,13 @@ Fix every error and every avoidable warning, then rebuild. The final
 required name is unknown, read the case contract and add the real path/value;
 do not leave a guessed/null field. The scripts provide a broad result shape, but
 the agent remains responsible for the exact contract.
+
+The content audit compares source labels with output labels. SVG sources are
+read automatically; raster sources use optional `pytesseract` OCR, an explicit
+`labels` sidecar, or `--labels-file` from a runtime vision/OCR tool. Missing
+labels from SVG/sidecar sources fail; OCR misses are warnings because OCR can be
+noisy. With no source/labels the audit is `unavailable`, not a pass. Use it to
+catch a label that a self-authored `content_check` accidentally omitted.
 
 ## Step 7 — Reuse for add/replace and finish
 

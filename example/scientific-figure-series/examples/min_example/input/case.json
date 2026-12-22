@@ -44,9 +44,9 @@
     }
   ],
   "source_figures": [
-    "fig-01",
-    "fig-02",
-    "fig-03"
+    "source/fig-01.svg",
+    "source/fig-02.svg",
+    "source/fig-03.svg"
   ],
   "figures": [
     {
@@ -63,7 +63,8 @@
         "Spent LIBs",
         "Pyrometallurgy",
         "Leaching"
-      ]
+      ],
+      "source": "source/fig-01.svg"
     },
     {
       "id": "fig-02",
@@ -83,7 +84,8 @@
         "Leaching",
         "Precipitation",
         "Cathode precursor"
-      ]
+      ],
+      "source": "source/fig-02.svg"
     },
     {
       "id": "fig-03",
@@ -100,7 +102,8 @@
         "Spent LIBs",
         "Direct regeneration",
         "Cathode precursor"
-      ]
+      ],
+      "source": "source/fig-03.svg"
     }
   ],
   "must_preserve": [

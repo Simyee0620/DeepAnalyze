@@ -661,7 +661,20 @@ class SceneBuilder:
         n = len(panels)
         if n == 0:
             return []
-        cols = as_int(self.figure.get("panel_cols") or self.style.layout_style.get("panel_cols"), 2 if n > 1 else 1)
+        panel_layout = str(self.figure.get("panel_layout") or "").lower()
+        explicit_cols = self.figure.get("panel_cols")
+        explicit_rows = self.figure.get("panel_rows")
+        if explicit_cols is not None:
+            cols = as_int(explicit_cols, 2 if n > 1 else 1)
+        elif panel_layout == "horizontal":
+            cols = n
+        elif panel_layout == "vertical":
+            cols = 1
+        elif explicit_rows is not None:
+            rows_hint = max(1, as_int(explicit_rows, 1))
+            cols = max(1, int(math.ceil(n / rows_hint)))
+        else:
+            cols = as_int(self.style.layout_style.get("panel_cols"), 2 if n > 1 else 1)
         cols = max(1, min(n, cols))
         rows = int(math.ceil(n / cols))
         gap = as_float(self.style.layout_style.get("panel_gap"), 28.0)
@@ -814,6 +827,16 @@ class SceneBuilder:
             ly = area_y + area_h - lh - 10.0
         if lw <= 0 or lh <= 0:
             return
+        for rec in self.node_records:
+            try:
+                rx, ry, rw, rh = float(rec["x"]), float(rec["y"]), float(rec["w"]), float(rec["h"])
+            except Exception:
+                continue
+            if lx < rx + rw and lx + lw > rx and ly < ry + rh and ly + lh > ry:
+                self.warnings.append(
+                    f"Legend '{title or 'legend'}' overlaps node '{rec.get('id')}'; reposition it explicitly."
+                )
+                break
         self._add_rect(lx, ly, lw, lh, fill=spec.get("fill") or "surface",
                        stroke=spec.get("stroke") or "border", sw=1.2, radius=8)
         cy = ly + padding
@@ -896,6 +919,18 @@ class SceneBuilder:
         edges = panel.get("edges") or []
         if isinstance(edges, dict):
             edges = list(edges.values())
+        # Reserve enough gap for edge-label text in the flow direction for
+        # automatic layout.  Manual x/y coordinates remain exactly honored.
+        for edge in edges:
+            if not isinstance(edge, dict):
+                continue
+            label = str(edge.get("label") or edge.get("text") or "")
+            if not label:
+                continue
+            if orientation == "TB":
+                gap_y = max(gap_y, min(210.0, self.style.measure("edge_label", label) * 0.55 + 34.0))
+            else:
+                gap_x = max(gap_x, min(210.0, self.style.measure("edge_label", label) + 28.0))
         # Explicit col/row values are honoured as a grid.
         if any(n.get("col") is not None or n.get("row") is not None for n in nodes):
             cols = as_int(panel.get("cols") or self.style.layout_style.get("grid_cols"), 3)
@@ -1097,7 +1132,12 @@ class SceneBuilder:
             })
             label = str(spec.get("label") or spec.get("text") or "")
             if label:
-                self._edge_label(label, points, inner)
+                label_max_width = None
+                if from_side in {"left", "right"} and to_side in {"left", "right"}:
+                    gap = abs(p1[0] - p0[0])
+                    if gap > 0:
+                        label_max_width = max(50.0, min(220.0, gap - 16.0))
+                self._edge_label(label, points, inner, max_width=label_max_width)
             self.edge_records.append({
                 "panel_id": panel_id, "from": src, "to": dst, "kind": kind,
                 "label": label, "dashed": dashed,
@@ -1147,9 +1187,12 @@ class SceneBuilder:
             return [p0, (ex, sy), p1]
         return [p0, (sx, ey), p1]
 
-    def _edge_label(self, text: str, points: list[tuple[float, float]], inner: dict[str, float]) -> None:
+    def _edge_label(self, text: str, points: list[tuple[float, float]], inner: dict[str, float],
+                    max_width: float | None = None) -> None:
         role = "edge_label"
-        max_width = min(220.0, max(60.0, inner["w"] * 0.38))
+        if max_width is None:
+            max_width = min(220.0, max(60.0, inner["w"] * 0.38))
+        max_width = max(50.0, min(220.0, float(max_width)))
         lines = self.style.wrap(role, text, max_width)
         if not lines:
             return
