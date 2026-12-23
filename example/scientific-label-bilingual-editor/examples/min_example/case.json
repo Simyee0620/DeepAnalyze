@@ -1,0 +1,109 @@
+{
+  "case_id": "SYNTHETIC-G04-EXAMPLE",
+  "title": "Synthetic label-correction and bilingual example",
+  "source_image": "source.png",
+  "target_languages": [
+    "en",
+    "zh",
+    "bilingual"
+  ],
+  "labels": [
+    {
+      "id": "L1",
+      "old_text": "10 um",
+      "bbox": [
+        110,
+        156,
+        90,
+        23
+      ],
+      "texts": {
+        "en": "10 μm",
+        "zh": "10 微米",
+        "bilingual": {
+          "zh": "10 微米",
+          "en": "10 μm",
+          "layout": "zh_above_en"
+        }
+      },
+      "font": {
+        "family": "Arial",
+        "size": 32
+      }
+    },
+    {
+      "id": "L2",
+      "old_text": "H2O",
+      "bbox": [
+        500,
+        156,
+        66,
+        23
+      ],
+      "texts": {
+        "en": "H₂O",
+        "zh": "水",
+        "bilingual": {
+          "zh": "水",
+          "en": "H₂O",
+          "layout": "zh_above_en"
+        }
+      },
+      "font": {
+        "family": "Arial",
+        "size": 32
+      }
+    },
+    {
+      "id": "L3",
+      "old_text": "Enrgy",
+      "bbox": [
+        880,
+        156,
+        84,
+        29
+      ],
+      "texts": {
+        "en": "Energy",
+        "zh": "能量",
+        "bilingual": {
+          "zh": "能量",
+          "en": "Energy",
+          "layout": "zh_above_en"
+        }
+      },
+      "font": {
+        "family": "Arial",
+        "size": 32
+      }
+    },
+    {
+      "id": "L4",
+      "old_text": "Cathode material",
+      "bbox": [
+        930,
+        596,
+        246,
+        23
+      ],
+      "texts": {
+        "en": "Cathode material",
+        "zh": "正极材料",
+        "bilingual": {
+          "zh": "正极材料",
+          "en": "Cathode material",
+          "layout": "zh_above_en"
+        }
+      },
+      "font": {
+        "family": "Arial",
+        "size": 32
+      }
+    }
+  ],
+  "output_contract": {
+    "images": "Updated images with corrected labels",
+    "label_audit": "Label correction/version audit",
+    "case_id": "Case identifier"
+  }
+}

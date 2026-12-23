@@ -1,0 +1,5 @@
+Pillow>=9.0
+# Optional: faster pixel-preservation checks
+numpy
+# Optional: local cv2 inpaint fallback for erase.mode = "inpaint"
+opencv-python-headless

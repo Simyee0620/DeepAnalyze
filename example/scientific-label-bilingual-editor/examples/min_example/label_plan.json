@@ -1,0 +1,227 @@
+{
+  "schema_version": "label-edit-plan/v1",
+  "case_id": "SYNTHETIC-G04-EXAMPLE",
+  "source_image": "source.png",
+  "source_language": "en",
+  "requested_languages": [
+    "en",
+    "zh",
+    "bilingual"
+  ],
+  "font_defaults": {
+    "family": "Arial",
+    "size": 32,
+    "color": "#111111",
+    "weight": "normal",
+    "min_size": 16,
+    "latin_file": "C:/Windows/Fonts/arial.ttf",
+    "cjk_file": "C:/Windows/Fonts/msyh.ttc"
+  },
+  "outputs": [
+    {
+      "id": "en",
+      "language": "en",
+      "path": "outputs/en.png"
+    },
+    {
+      "id": "zh",
+      "language": "zh",
+      "path": "outputs/zh.png"
+    },
+    {
+      "id": "bilingual",
+      "language": "bilingual",
+      "path": "outputs/bilingual.png"
+    }
+  ],
+  "targets": [
+    {
+      "id": "L1",
+      "old_text": "10 um",
+      "old_bbox": [
+        110,
+        156,
+        90,
+        23
+      ],
+      "text_box": [
+        110,
+        156,
+        120,
+        48
+      ],
+      "allowed_box": [
+        20,
+        112,
+        270.0,
+        110
+      ],
+      "texts": {
+        "en": "10 μm",
+        "zh": "10 微米",
+        "bilingual": {
+          "zh": "10 微米",
+          "en": "10 μm",
+          "layout": "zh_above_en"
+        }
+      },
+      "font": {},
+      "erase": {
+        "mode": "box",
+        "color": "#FFFFFF",
+        "box": [
+          110,
+          156,
+          90,
+          23
+        ]
+      },
+      "align": "center",
+      "valign": "center",
+      "line_spacing": 1.1,
+      "min_font_size": 16,
+      "keepouts": []
+    },
+    {
+      "id": "L2",
+      "old_text": "H2O",
+      "old_bbox": [
+        500,
+        156,
+        66,
+        23
+      ],
+      "text_box": [
+        500,
+        156,
+        120,
+        48
+      ],
+      "allowed_box": [
+        183,
+        112,
+        700,
+        110
+      ],
+      "texts": {
+        "en": "H₂O",
+        "zh": "水",
+        "bilingual": {
+          "zh": "水",
+          "en": "H₂O",
+          "layout": "zh_above_en"
+        }
+      },
+      "font": {},
+      "erase": {
+        "mode": "box",
+        "color": "#FFFFFF",
+        "box": [
+          500,
+          156,
+          66,
+          23
+        ]
+      },
+      "align": "center",
+      "valign": "center",
+      "line_spacing": 1.1,
+      "min_font_size": 16,
+      "keepouts": []
+    },
+    {
+      "id": "L3",
+      "old_text": "Enrgy",
+      "old_bbox": [
+        880,
+        156,
+        84,
+        29
+      ],
+      "text_box": [
+        880,
+        156,
+        120,
+        48
+      ],
+      "allowed_box": [
+        572,
+        116,
+        700,
+        110
+      ],
+      "texts": {
+        "en": "Energy",
+        "zh": "能量",
+        "bilingual": {
+          "zh": "能量",
+          "en": "Energy",
+          "layout": "zh_above_en"
+        }
+      },
+      "font": {},
+      "erase": {
+        "mode": "box",
+        "color": "#FFFFFF",
+        "box": [
+          880,
+          156,
+          84,
+          29
+        ]
+      },
+      "align": "center",
+      "valign": "center",
+      "line_spacing": 1.1,
+      "min_font_size": 16,
+      "keepouts": []
+    },
+    {
+      "id": "L4",
+      "old_text": "Cathode material",
+      "old_bbox": [
+        930,
+        596,
+        246,
+        23
+      ],
+      "text_box": [
+        930,
+        596,
+        246,
+        48
+      ],
+      "allowed_box": [
+        726,
+        552,
+        654.0,
+        110
+      ],
+      "texts": {
+        "en": "Cathode material",
+        "zh": "正极材料",
+        "bilingual": {
+          "zh": "正极材料",
+          "en": "Cathode material",
+          "layout": "zh_above_en"
+        }
+      },
+      "font": {},
+      "erase": {
+        "mode": "box",
+        "color": "#FFFFFF",
+        "box": [
+          930,
+          596,
+          246,
+          23
+        ]
+      },
+      "align": "center",
+      "valign": "center",
+      "line_spacing": 1.1,
+      "min_font_size": 16,
+      "keepouts": []
+    }
+  ]
+}
