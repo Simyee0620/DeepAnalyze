@@ -1,0 +1,32 @@
+{
+  "case_id": "EXAMPLE-PAPER2PPT-001-NOT-A-FORMAL-CASE",
+  "title": "Synthetic paper-to-academic-slides example (not a formal case)",
+  "language": "zh",
+  "task_instruction": "把这个合成研究材料组织成一份学术汇报；听众是研究组，时长 8 分钟，最多 6 页；一页一个主张，逐页保留证据和讲稿备注。",
+  "paper": {
+    "title": "Synthetic study of a plant treatment on biomass",
+    "authors": ["Alice Zhang", "Bob Li"],
+    "venue": "Synthetic Journal",
+    "year": 2026,
+    "doi": "10.0000/example.paper2slides.001",
+    "text": "Synthetic study of a plant treatment on biomass\nAlice Zhang, Bob Li — Synthetic Journal, 2026\n\n摘要\n植物处理是否能在不增加水耗的前提下提高生物量，仍不清楚。本文研究一种复合处理对生物量和水分利用效率的影响，并比较单独处理与联合处理的效果。我们假设联合处理会产生协同增益，但该假设尚未验证。\n\n1 引言\n提高作物生物量是粮食安全的重要问题。然而，单独处理往往效果有限，联合处理是否协同仍不清楚。本文旨在检验联合处理相对于单独处理的增益，并评估其代价。\n\n2 方法\n本研究采用随机区组设计，共设置三个处理组，每组 8 个样地。我们使用标准方法测定地上生物量和水分利用效率，并在收获期记录样地。数据分析采用线性混合模型，结果以均值±标准差表示。\n\n3 结果\n联合处理组的平均地上生物量为 22.1 g，而对照组为 12.4 g，单独处理组为 18.7 g。与对照组相比，联合处理使生物量提高了 78%，且差异显著（p < 0.01）。联合处理的水分利用效率为 2.8 g/kg，仅比单独处理高 5%，差异不显著。\n\n4 讨论\n结果表明联合处理提高了生物量，但水分利用效率的增益有限。该研究的局限包括样本量较小、仅观察了一个生长季，以及未测量土壤养分。未来工作需要在多地点和多年份验证这些结果。\n\n5 结论\n总之，联合处理在该试验中显著提高了生物量，而水分利用效率仅小幅变化。结论仍受单季、小样本设计的限制。"
+  },
+  "constraints": {
+    "max_slides": 6,
+    "slide_count": 6,
+    "duration_min": 8,
+    "audience": "植物科学组会",
+    "language": "zh"
+  },
+  "template_spec": {
+    "aspect": "16:9",
+    "slide_width_in": 13.333,
+    "slide_height_in": 7.5
+  },
+  "output_contract": {
+    "editable_presentation": "由真实材料生成的可编辑演示文件，包含页级结构、主张和讲稿备注。",
+    "page_evidence": "逐页论文证据映射：页码、章节、图表编号、原文引文。",
+    "renders_and_version": "真实渲染的 PDF/PNG、模板/字体/版本记录与修改记录。",
+    "status": "complete/partial/input_error 及缺口、限制和不确定性。"
+  }
+}

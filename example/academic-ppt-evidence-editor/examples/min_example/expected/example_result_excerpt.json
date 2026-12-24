@@ -1,0 +1,508 @@
+{
+  "_is_example": true,
+  "_warning": "ILLUSTRATIVE EXCERPT of a local run on the synthetic text-only example. It is NOT a formal fixed-case result and NOT a platform score. The example has no actual PPTX template or PDF, so the run is honestly partial (no real PDF/PNG, default template).",
+  "case_id": "EXAMPLE-PAPER2PPT-001-NOT-A-FORMAL-CASE",
+  "title": "Synthetic study of a plant treatment on biomass",
+  "skill": {
+    "name": "academic-ppt-evidence-editor",
+    "version": "1.3.0"
+  },
+  "generated_at": "2026-12-24T20:29:30+08:00",
+  "status": "partial",
+  "status_detail": {
+    "overall": "partial",
+    "unmet": [
+      {
+        "item": "template_resolved",
+        "reason": "A default template was used because no editable template was resolved."
+      },
+      {
+        "item": "render_complete",
+        "reason": "render_status=missing; pdf=None; images=0"
+      },
+      {
+        "item": "render_pages_match_slides",
+        "reason": "pdf_pages=None; slides=6"
+      },
+      {
+        "item": "visual_review",
+        "reason": "Visual inspection not recorded; inspect renders/contact_sheet.png or slide images and rerun finalize with --visual-review passed/issues."
+      },
+      {
+        "item": "renders",
+        "reason": "render status is missing; see render_status.json"
+      },
+      {
+        "item": "renders_available",
+        "reason": "render status is missing"
+      }
+    ],
+    "warnings": [
+      {
+        "item": "output_fonts_available",
+        "reason": "['Calibri']"
+      },
+      {
+        "item": "pdf_font_embedding",
+        "reason": "PDF font embedding could not be fully audited."
+      },
+      {
+        "item": "format_export_consistency",
+        "reason": "Rendered PDF page count matches the deck."
+      },
+      {
+        "item": "plan_warning",
+        "reason": "language_mismatch: Slide titles not in requested language 'zh': S01"
+      }
+    ],
+    "counts": {
+      "slides": 6,
+      "figures": 0,
+      "tables": 0,
+      "evidence_anchors": 13,
+      "versions": 1,
+      "questions": null
+    },
+    "summary": "Deck built from inline paper, 6 slides; render missing."
+  },
+  "output_contract": {
+    "editable_presentation": "由真实材料生成的可编辑演示文件，包含页级结构、主张和讲稿备注。",
+    "page_evidence": "逐页论文证据映射：页码、章节、图表编号、原文引文。",
+    "renders_and_version": "真实渲染的 PDF/PNG、模板/字体/版本记录与修改记录。",
+    "status": "complete/partial/input_error 及缺口、限制和不确定性。"
+  },
+  "contract_bindings": {
+    "editable_presentation": {
+      "bound_to": "editable_presentation",
+      "requirement": "由真实材料生成的可编辑演示文件，包含页级结构、主张和讲稿备注。",
+      "status": "filled"
+    },
+    "page_evidence": {
+      "bound_to": "page_evidence",
+      "requirement": "逐页论文证据映射：页码、章节、图表编号、原文引文。",
+      "status": "filled"
+    },
+    "renders_and_version": {
+      "bound_to": "renders_and_version",
+      "requirement": "真实渲染的 PDF/PNG、模板/字体/版本记录与修改记录。",
+      "status": "filled"
+    },
+    "status": {
+      "bound_to": "status",
+      "requirement": "complete/partial/input_error 及缺口、限制和不确定性。",
+      "status": "filled"
+    }
+  },
+  "contract_source": "case.output_contract",
+  "slides": [
+    {
+      "slide_id": "S01",
+      "slide_number": 1,
+      "type": "title",
+      "title": "Synthetic study of a plant treatment on biomass",
+      "claim": "Synthetic study of a plant treatment on biomass",
+      "bullets": [],
+      "evidence": [],
+      "notes": "开场：本报告讨论《Synthetic study of a plant treatment on biomass》（Alice Zhang, Bob Li）。先交代研究问题，再说明方法、关键结果和限制；不在这页提前展开结果数字。",
+      "source_display": "10.0000/example.paper2slides.001",
+      "figure_id": null,
+      "figure_ref": "",
+      "table_ref": "",
+      "rendered_preview": null
+    },
+    {
+      "slide_id": "S02",
+      "slide_number": 2,
+      "type": "problem",
+      "title": "提高作物生物量是粮食安全的重要问题",
+      "claim": "提高作物生物量是粮食安全的重要问题",
+      "bullets": [
+        "本文旨在检验联合处理相对于单独处理的增益，并评估其代价。",
+        "然而，单独处理往往效果有限，联合处理是否协同仍不清楚。"
+      ],
+      "evidence": [
+        {
+          "kind": "text",
+          "page": 1,
+          "section": "引言",
+          "quote": "提高作物生物量是粮食安全的重要问题。",
+          "ref": "",
+          "visual_id": null
+        },
+        {
+          "kind": "text",
+          "page": 1,
+          "section": "引言",
+          "quote": "本文旨在检验联合处理相对于单独处理的增益，并评估其代价。",
+          "ref": "",
+          "visual_id": null
+        },
+        {
+          "kind": "text",
+          "page": 1,
+          "section": "引言",
+          "quote": "然而，单独处理往往效果有限，联合处理是否协同仍不清楚。",
+          "ref": "",
+          "visual_id": null
+        }
+      ],
+      "notes": "先交代研究缺口：「提高作物生物量是粮食安全的重要问题。」。（第 1 页）说明为什么这个问题现在值得汇报，并过渡到研究问题/方法。",
+      "source_display": "pp. 1",
+      "figure_id": null,
+      "figure_ref": "",
+      "table_ref": "",
+      "rendered_preview": null
+    },
+    {
+      "slide_id": "S03",
+      "slide_number": 3,
+      "type": "approach",
+      "title": "我们使用标准方法测定地上生物量和水分利用效率",
+      "claim": "我们使用标准方法测定地上生物量和水分利用效率",
+      "bullets": [
+        "数据分析采用线性混合模型，结果以均值±标准差表示。",
+        "本研究采用随机区组设计，共设置三个处理组，每组 8 个样地。"
+      ],
+      "evidence": [
+        {
+          "kind": "text",
+          "page": 1,
+          "section": "方法",
+          "quote": "我们使用标准方法测定地上生物量和水分利用效率，并在收获期记录样地。",
+          "ref": "",
+          "visual_id": null
+        },
+        {
+          "kind": "text",
+          "page": 1,
+          "section": "方法",
+          "quote": "数据分析采用线性混合模型，结果以均值±标准差表示。",
+          "ref": "",
+          "visual_id": null
+        },
+        {
+          "kind": "text",
+          "page": 1,
+          "section": "方法",
+          "quote": "本研究采用随机区组设计，共设置三个处理组，每组 8 个样地。",
+          "ref": "",
+          "visual_id": null
+        }
+      ],
+      "notes": "说明作者怎样回答前面的问题：我们使用标准方法测定地上生物量和水分利用效率，并在收获期记录样地。。来源在第 1 页。强调关键设计选择或数据条件，并预告下一页的结果证据。",
+      "source_display": "pp. 1",
+      "figure_id": null,
+      "figure_ref": "",
+      "table_ref": "",
+      "rendered_preview": null
+    },
+    {
+      "slide_id": "S04",
+      "slide_number": 4,
+      "type": "results",
+      "title": "联合处理使生物量提高了 78%",
+      "claim": "联合处理使生物量提高了 78%",
+      "bullets": [
+        "联合处理的水分利用效率为 2.8 g/kg，仅比单独处理高 5%，差异不显著。"
+      ],
+      "evidence": [
+        {
+          "kind": "text",
+          "page": 1,
+          "section": "结果",
+          "quote": "与对照组相比，联合处理使生物量提高了 78%，且差异显著（p < 0.01）。",
+          "ref": "",
+          "visual_id": null
+        },
+        {
+          "kind": "text",
+          "page": 1,
+          "section": "结果",
+          "quote": "联合处理的水分利用效率为 2.8 g/kg，仅比单独处理高 5%，差异不显著。",
+          "ref": "",
+          "visual_id": null
+        }
+      ],
+      "notes": "本页的主张是「联合处理使生物量提高了 78%」。证据在第 1 页：「与对照组相比，联合处理使生物量提高了 78%，且差异显著（p < 0.01）。」。先说明关键比较或趋势，再回到证据。不要把单个结果扩大成未经验证的结论。下一页转向「该研究的局限包括样本量较小、仅观察了一个生长季」。",
+      "source_display": "pp. 1",
+      "figure_id": null,
+      "figure_ref": "",
+      "table_ref": "",
+      "rendered_preview": null
+    },
+    {
+      "slide_id": "S05",
+      "slide_number": 5,
+      "type": "limitations",
+      "title": "该研究的局限包括样本量较小、仅观察了一个生长季",
+      "claim": "该研究的局限包括样本量较小、仅观察了一个生长季",
+      "bullets": [
+        "未来工作需要在多地点和多年份验证这些结果。"
+      ],
+      "evidence": [
+        {
+          "kind": "text",
+          "page": 1,
+          "section": "讨论",
+          "quote": "该研究的局限包括样本量较小、仅观察了一个生长季，以及未测量土壤养分。",
+          "ref": "",
+          "visual_id": null
+        },
+        {
+          "kind": "text",
+          "page": 1,
+          "section": "讨论",
+          "quote": "未来工作需要在多地点和多年份验证这些结果。",
+          "ref": "",
+          "visual_id": null
+        }
+      ],
+      "notes": "作者在第 1 页明确承认：「该研究的局限包括样本量较小、仅观察了一个生长季，以及未测量土壤养分。」。说明这些限制如何约束结论的外推，并指出仍未回答的问题。",
+      "source_display": "pp. 1",
+      "figure_id": null,
+      "figure_ref": "",
+      "table_ref": "",
+      "rendered_preview": null
+    },
+    {
+      "slide_id": "S06",
+      "slide_number": 6,
+      "type": "conclusion",
+      "title": "联合处理提高了生物量",
+      "claim": "联合处理提高了生物量",
+      "bullets": [
+        "总之，联合处理在该试验中显著提高了生物量，而水分利用效率仅小幅变化。",
+        "植物处理是否能在不增加水耗的前提下提高生物量，仍不清楚。"
+      ],
+      "evidence": [
+        {
+          "kind": "text",
+          "page": 1,
+          "section": "讨论",
+          "quote": "结果表明联合处理提高了生物量，但水分利用效率的增益有限。",
+          "ref": "",
+          "visual_id": null
+        },
+        {
+          "kind": "text",
+          "page": 1,
+          "section": "结论",
+          "quote": "总之，联合处理在该试验中显著提高了生物量，而水分利用效率仅小幅变化。",
+          "ref": "",
+          "visual_id": null
+        },
+        {
+          "kind": "text",
+          "page": 1,
+          "section": "摘要",
+          "quote": "植物处理是否能在不增加水耗的前提下提高生物量，仍不清楚。",
+          "ref": "",
+          "visual_id": null
+        }
+      ],
+      "notes": "收束为「联合处理提高了生物量」。依据是第 1 页的「结果表明联合处理提高了生物量，但水分利用效率的增益有限。」。区分已经观察到的结果、仍然存在的限制和未来工作，不在这里引入未引用数字。",
+      "source_display": "pp. 1",
+      "figure_id": null,
+      "figure_ref": "",
+      "table_ref": "",
+      "rendered_preview": null
+    }
+  ],
+  "evidence_summary": {
+    "n_slides": 6,
+    "n_quotes": 13,
+    "n_quotes_verified": 13,
+    "unsupported_quote_fraction": 0.0,
+    "numbers_checked": 4,
+    "unsupported_numbers": 0,
+    "supported_slides": 5,
+    "partial_slides": 0,
+    "missing_slides": 0,
+    "not_applicable_slides": 1
+  },
+  "qa": {
+    "passed": false,
+    "status_overall": "partial",
+    "check_count": 32,
+    "failed_checks": [
+      {
+        "id": "template_resolved",
+        "passed": false,
+        "severity": "unmet",
+        "detail": "A default template was used because no editable template was resolved."
+      },
+      {
+        "id": "render_complete",
+        "passed": false,
+        "severity": "unmet",
+        "detail": "render_status=missing; pdf=None; images=0"
+      },
+      {
+        "id": "render_pages_match_slides",
+        "passed": false,
+        "severity": "unmet",
+        "detail": "pdf_pages=None; slides=6"
+      },
+      {
+        "id": "visual_review",
+        "passed": false,
+        "severity": "unmet",
+        "detail": "Visual inspection not recorded; inspect renders/contact_sheet.png or slide images and rerun finalize with --visual-review passed/issues."
+      },
+      {
+        "id": "output_fonts_available",
+        "passed": false,
+        "severity": "warning",
+        "detail": "['Calibri']"
+      },
+      {
+        "id": "pdf_font_embedding",
+        "passed": false,
+        "severity": "warning",
+        "detail": "PDF font embedding could not be fully audited."
+      },
+      {
+        "id": "format_export_consistency",
+        "passed": false,
+        "severity": "warning",
+        "detail": "Rendered PDF page count matches the deck."
+      },
+      {
+        "id": "renders_available",
+        "passed": false,
+        "severity": "unmet",
+        "detail": "render status is missing"
+      }
+    ],
+    "warnings": [
+      {
+        "item": "output_fonts_available",
+        "reason": "['Calibri']"
+      },
+      {
+        "item": "pdf_font_embedding",
+        "reason": "PDF font embedding could not be fully audited."
+      },
+      {
+        "item": "format_export_consistency",
+        "reason": "Rendered PDF page count matches the deck."
+      },
+      {
+        "item": "plan_warning",
+        "reason": "language_mismatch: Slide titles not in requested language 'zh': S01"
+      }
+    ]
+  },
+  "template_audit": {
+    "mode": "template_layouts",
+    "template_path": "D:\\dsh work\\_scratch\\p2s-example-new\\work\\default_template.pptx",
+    "starting_deck_path": null,
+    "base_path": "D:\\dsh work\\_scratch\\p2s-example-new\\work\\default_template.pptx",
+    "base_slide_count": 0,
+    "default_template_used": true,
+    "template_preserved": true,
+    "layout_count": 11,
+    "warnings": [
+      "No editable template was found; a default 16:9 editable template was generated. Template compliance is partial."
+    ],
+    "decisions": [
+      "Use the template's master/layouts to create slides; no starting-deck content is reused.",
+      "Master, layout and theme XML are never regenerated by this Skill."
+    ]
+  },
+  "renders": {
+    "status": "missing",
+    "pdf": null,
+    "page_count": null,
+    "image_count": 0,
+    "contact_sheet": null,
+    "slide_images": []
+  },
+  "gain_report": {
+    "kind": "heuristic_paper_draft",
+    "scope": "within-run plan comparison; not the platform base-Agent comparison",
+    "baseline_note": "The baseline is the deterministic heuristic paper draft or the source-deck plan. It is a diagnostic proxy for local authoring/editing work, not an official score.",
+    "current": {
+      "slide_count": 6,
+      "target_slide_count": 6,
+      "claim_style_titles": 6,
+      "generic_or_fragment_titles": 0,
+      "slides_with_evidence": 5,
+      "evidence_anchors": 13,
+      "slides_with_notes": 6,
+      "notes_chars": 571,
+      "bullet_chars": 239,
+      "body_chars": 235,
+      "slides_with_exhibits": 0,
+      "slides_with_no_bullets_or_visual": 0,
+      "target_language_titles": 5
+    },
+    "baseline": {
+      "slide_count": 6,
+      "target_slide_count": 6,
+      "claim_style_titles": 6,
+      "generic_or_fragment_titles": 0,
+      "slides_with_evidence": 5,
+      "evidence_anchors": 13,
+      "slides_with_notes": 6,
+      "notes_chars": 571,
+      "bullet_chars": 239,
+      "body_chars": 235,
+      "slides_with_exhibits": 0,
+      "slides_with_no_bullets_or_visual": 0,
+      "target_language_titles": 5
+    },
+    "deltas": {
+      "slide_count": 0,
+      "target_slide_count": 0,
+      "claim_style_titles": 0,
+      "generic_or_fragment_titles": 0,
+      "slides_with_evidence": 0,
+      "evidence_anchors": 0,
+      "slides_with_notes": 0,
+      "notes_chars": 0,
+      "bullet_chars": 0,
+      "body_chars": 0,
+      "slides_with_exhibits": 0,
+      "slides_with_no_bullets_or_visual": 0,
+      "target_language_titles": 0
+    },
+    "note": "The platform still runs its own no-Skill vs Skill comparison on hidden cases; this report does not claim an official baseline, score, or win."
+  },
+  "call": "prepare -> validate -> build -> finalize (no renderer available in this text-only example)",
+  "files_present": [
+    "build_audit.json",
+    "build_log.json",
+    "change_log.json",
+    "diff.md",
+    "environment.json",
+    "evidence_map.json",
+    "format_audit.json",
+    "gain_report.json",
+    "input_manifest.json",
+    "main.pptx",
+    "page_diff.json",
+    "page_gold_standard.json",
+    "page_level_evidence.json",
+    "paper_evidence.md",
+    "plan_validation.json",
+    "qa.json",
+    "render_status.json",
+    "report.md",
+    "reproduce.md",
+    "reproducibility.json",
+    "run_log.json",
+    "slide_plan.json",
+    "speaker_notes.md",
+    "template_audit.json",
+    "version_history.json",
+    "versions/diff.md",
+    "versions/index.json",
+    "versions/latest_diff.json",
+    "versions/v001/build_audit.json",
+    "versions/v001/diff.md",
+    "versions/v001/main.pptx",
+    "versions/v001/page_diff.json",
+    "versions/v001/slide_plan.json"
+  ]
+}
