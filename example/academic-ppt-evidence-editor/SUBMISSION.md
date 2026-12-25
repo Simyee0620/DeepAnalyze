@@ -207,7 +207,20 @@ $D finalize --case /input/case.json --work /app/work --out /app/output \
   6/6 六要素通过，8 页 page_audit 全通过，requirements pass；
 - 这仍不替代组织方固定案例的官方评分。
 
-### 8. 已知限制（如实）
+### 8. 模拟官方 Agent 的独立使用测试（公开合成 fixture）
+
+- 用一个未参考公开 `reference-outline` 的模拟 Agent，仅按本 `SKILL.md` 和脚本
+  在公开 `caseA` fixture 上从零读 `paper.txt`、4 张图与模板并作者化计划；
+- 结果：9 页（任务 6–10 页），29 条逐字证据，4 张真实提供图 + 1 个原生图表，
+  中文主张式标题与逐页讲稿；真实 9 页 PDF/PNG 渲染后 `status=complete`，
+  无阻断项；它自行根据渲染把一页标题从绕行/重叠问题改短并重新导出了版本；
+- 该测试暴露并已修复：`prepare` 曾把 `output_contract.artifacts` 中的输出路径
+  （如 `/app/output/deck.pptx`）当作输入而报假 `input_error`；v1.8 已排除；
+  外部 office/PDF 工具提供的真实预览现在记录
+  `provenance=external_provided`（本地 soffice 为 `local_office_renderer`）；
+- 这是模拟 Agent + 公开 fixture，不是组织方固定案例、不是官方 Agent 分数。
+
+### 9. 已知限制（如实）
 
 - 组织方 3 个固定案例始终未下载到本机（Bohr/平台数据下载被本地 Application Control
   阻断），因此没有逐案例结果；官方总分已有两次提交：v1.3 attempt 180295 为

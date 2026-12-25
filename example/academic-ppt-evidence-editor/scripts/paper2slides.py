@@ -66,7 +66,7 @@ except Exception as exc:  # pragma: no cover
 
 
 SKILL_NAME = "academic-ppt-evidence-editor"
-SKILL_VERSION = "1.7.0"
+SKILL_VERSION = "1.8.0"
 TZ = timezone(timedelta(hours=8))
 
 TEXT_SUFFIXES = {".pdf", ".docx", ".md", ".txt", ".tex"}
@@ -587,6 +587,12 @@ def resolve_inputs(case: Mapping, case_path: Path, task_text: str,
     case_dir = case_path.parent
     findings: list[dict] = []
     for key_path, value, raw_path in _walk_path_values(case):
+        kp_low = str(key_path).casefold()
+        # output_contract artifacts are deliverable paths, not input refs. They
+        # do not exist yet at prepare time; treating them as missing inputs
+        # creates a false input_error on otherwise valid cases.
+        if any(token in kp_low for token in ("output_contract", "expected_artifacts")):
+            continue
         role = _classify_path(raw_path, key_path)
         resolved = _resolve_ref(value, case_dir)
         findings.append({
@@ -6094,6 +6100,10 @@ def render_deck(pptx: Path, out: Path, pdf: str | Path | None = None,
         "image_count": len(image_files),
         "page_count": page_count,
         "contact_sheet": str(Path(contact).relative_to(out)) if contact and out in Path(contact).resolve().parents else contact,
+        "provenance": ("external_provided" if (pdf or renders_dir) else
+                       "local_office_renderer" if (converted and converted.get("ok")) else "unavailable"),
+        "external_inputs": {"pdf": str(pdf) if pdf else None,
+                            "renders_dir": str(renders_dir) if renders_dir else None},
         "tools": {"soffice": _find_soffice(), "rasterizers": {k: shutil.which(k) for k in ("pdftoppm", "pdftocairo", "mutool")},
                   "conversion": converted},
         "errors": errors,

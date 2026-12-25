@@ -112,7 +112,9 @@ example `materials/paper.txt`, `materials/figures/*.png`, `template.pptx`),
 case-declared paths, a `materials/` directory, and explicit
 `--paper/--template/--starting-deck/--figure-files/--materials` flags are all
 considered. The engine supports PDF, DOCX, TXT, MD and TeX papers and scans
-material directories for supplied figure images.
+material directories for supplied figure images. Contract artifact paths
+(`output_contract.artifacts`, e.g. `/app/output/deck.pptx`) are output
+destinations, not input references, and are never reported as missing inputs.
 
 Role-style outlines (`role`, `claim`, `figure`, `chart`, and
 `evidence.source.locator`) are normalized into the engine plan. The builder
@@ -167,7 +169,12 @@ uncertain evidence is reported honestly, not fabricated.
   runtime).
 - Optional: PyMuPDF for better PDF text/page rendering; LibreOffice/soffice +
   poppler for local PDF/PNG export. Otherwise use the runtime's office and PDF
-  render tools.
+render tools.
+
+Rendered previews supplied by the runtime office/PDF tools (or PowerPoint COM)
+are recorded with `provenance=external_provided`; local `soffice` runs are
+recorded as `local_office_renderer`. Tool availability and gaps remain visible
+in `renders.tools`/`export_record.json` rather than being guessed.
 - No network access or API key is needed by the scripts.
 
 ## Example

@@ -5,9 +5,9 @@
   "title": "Synthetic study of a plant treatment on biomass",
   "skill": {
     "name": "academic-ppt-evidence-editor",
-    "version": "1.7.0"
+    "version": "1.8.0"
   },
-  "generated_at": "2026-12-25T21:11:25+08:00",
+  "generated_at": "2026-12-25T21:30:23+08:00",
   "status": "partial",
   "status_detail": {
     "overall": "partial",
@@ -664,7 +664,7 @@
         "id": "editable_pptx_present",
         "passed": true,
         "severity": "critical",
-        "detail": "D:\\dsh work\\_scratch\\p2s-example-v17\\out\\main.pptx"
+        "detail": "D:\\dsh work\\_scratch\\p2s-example-v18\\out\\main.pptx"
       },
       {
         "id": "slide_count",
@@ -1083,9 +1083,9 @@
   },
   "template_audit": {
     "mode": "template_layouts",
-    "template_path": "D:\\dsh work\\_scratch\\p2s-example-v17\\work\\default_template.pptx",
+    "template_path": "D:\\dsh work\\_scratch\\p2s-example-v18\\work\\default_template.pptx",
     "starting_deck_path": null,
-    "base_path": "D:\\dsh work\\_scratch\\p2s-example-v17\\work\\default_template.pptx",
+    "base_path": "D:\\dsh work\\_scratch\\p2s-example-v18\\work\\default_template.pptx",
     "base_slide_count": 0,
     "default_template_used": true,
     "template_preserved": true,
