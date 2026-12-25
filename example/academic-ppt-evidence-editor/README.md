@@ -145,7 +145,10 @@ Main deliverables under `/app/output`:
 - `evidence_map.json`, `page_level_evidence.json`, `page_gold_standard.json`;
 - `speaker_notes.md`, `page_diff.json`, `diff.md`, `version_history.json`,
   `run_log.json`, `change_log.json`, `format_audit.json`,
-  `template_audit.json`, `gain_report.json`, `manifest.json`.
+  `template_audit.json`, `gain_report.json`, `manifest.json`,
+  `verification.json`, `page_audit.json` (six per-page elements),
+  `requirements.json`, `source_inventory.json`, `font_record.json`,
+  `export_record.json`.
 
 When `output_contract` names concrete artifact paths, finalize mirrors the real
 files there (for example `deck.pptx`, `render/deck.pdf`, `render/slide-1.png`,

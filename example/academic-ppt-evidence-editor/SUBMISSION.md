@@ -196,7 +196,18 @@ $D finalize --case /input/case.json --work /app/work --out /app/output \
 - 这是公开 fixture，不是组织方隐藏案例；它验证的是输入发现、契约产物和图表
   链路，不代表官方得分。
 
-### 7. 已知限制（如实）
+### 7. v1.7 可核验记录
+
+- 最终交付额外落盘 `verification.json`（阻断/咨询分列 + 六要素覆盖）、
+  `page_audit.json`（逐页主线/结构/图表/讲稿/模板/导出）、
+  `requirements.json`（页数/时长/语言/受众/契约/渲染硬约束）、
+  `source_inventory.json`（输入与图件哈希）、`font_record.json`、
+  `export_record.json`；
+- 同一公开合成 fixture 复核：`status=complete`，`verification.overall=pass`，
+  6/6 六要素通过，8 页 page_audit 全通过，requirements pass；
+- 这仍不替代组织方固定案例的官方评分。
+
+### 8. 已知限制（如实）
 
 - 组织方 3 个固定案例始终未下载到本机（Bohr/平台数据下载被本地 Application Control
   阻断），因此没有逐案例结果；官方总分已有两次提交：v1.3 attempt 180295 为

@@ -5,9 +5,9 @@
   "title": "Synthetic study of a plant treatment on biomass",
   "skill": {
     "name": "academic-ppt-evidence-editor",
-    "version": "1.6.0"
+    "version": "1.7.0"
   },
-  "generated_at": "2026-12-25T21:00:03+08:00",
+  "generated_at": "2026-12-25T21:11:25+08:00",
   "status": "partial",
   "status_detail": {
     "overall": "partial",
@@ -399,11 +399,693 @@
       }
     ]
   },
+  "verification": {
+    "schema_version": "paper2slides-verification/v1",
+    "overall": "partial",
+    "status_rule": "complete only when blocking failures == 0 and a real PDF+PNG render and visual review are recorded; advisory warnings do not by themselves lower status",
+    "blocking": {
+      "count": 6,
+      "failed": [
+        {
+          "item": "template_resolved",
+          "reason": "A default template was used because no editable template was resolved."
+        },
+        {
+          "item": "render_complete",
+          "reason": "render_status=missing; pdf=None; images=0"
+        },
+        {
+          "item": "render_pages_match_slides",
+          "reason": "pdf_pages=None; slides=6"
+        },
+        {
+          "item": "visual_review",
+          "reason": "Visual inspection not recorded; inspect renders/contact_sheet.png or slide images and rerun finalize with --visual-review passed/issues."
+        },
+        {
+          "item": "renders",
+          "reason": "render status is missing; see render_status.json"
+        },
+        {
+          "item": "renders_available",
+          "reason": "render status is missing"
+        }
+      ]
+    },
+    "advisory": {
+      "count": 4,
+      "items": [
+        {
+          "item": "output_fonts_available",
+          "reason": "['Calibri']"
+        },
+        {
+          "item": "pdf_font_embedding",
+          "reason": "PDF font embedding could not be fully audited."
+        },
+        {
+          "item": "format_export_consistency",
+          "reason": "Rendered PDF page count matches the deck."
+        },
+        {
+          "item": "plan_warning",
+          "reason": "title_slide_language: Title slide remains in the source language while content slides are targeted; consider translating it or adding a target-language subtitle: S01"
+        }
+      ]
+    },
+    "six_elements": {
+      "storyline": {
+        "pass": true,
+        "pages": [
+          {
+            "slide_id": "S01",
+            "pass": true
+          },
+          {
+            "slide_id": "S02",
+            "pass": true
+          },
+          {
+            "slide_id": "S03",
+            "pass": true
+          },
+          {
+            "slide_id": "S04",
+            "pass": true
+          },
+          {
+            "slide_id": "S05",
+            "pass": true
+          },
+          {
+            "slide_id": "S06",
+            "pass": true
+          }
+        ]
+      },
+      "structure": {
+        "pass": true,
+        "pages": [
+          {
+            "slide_id": "S01",
+            "pass": true
+          },
+          {
+            "slide_id": "S02",
+            "pass": true
+          },
+          {
+            "slide_id": "S03",
+            "pass": true
+          },
+          {
+            "slide_id": "S04",
+            "pass": true
+          },
+          {
+            "slide_id": "S05",
+            "pass": true
+          },
+          {
+            "slide_id": "S06",
+            "pass": true
+          }
+        ]
+      },
+      "figure": {
+        "pass": true,
+        "pages": [
+          {
+            "slide_id": "S01",
+            "pass": true
+          },
+          {
+            "slide_id": "S02",
+            "pass": true
+          },
+          {
+            "slide_id": "S03",
+            "pass": true
+          },
+          {
+            "slide_id": "S04",
+            "pass": true
+          },
+          {
+            "slide_id": "S05",
+            "pass": true
+          },
+          {
+            "slide_id": "S06",
+            "pass": true
+          }
+        ]
+      },
+      "narration": {
+        "pass": true,
+        "pages": [
+          {
+            "slide_id": "S01",
+            "pass": true
+          },
+          {
+            "slide_id": "S02",
+            "pass": true
+          },
+          {
+            "slide_id": "S03",
+            "pass": true
+          },
+          {
+            "slide_id": "S04",
+            "pass": true
+          },
+          {
+            "slide_id": "S05",
+            "pass": true
+          },
+          {
+            "slide_id": "S06",
+            "pass": true
+          }
+        ]
+      },
+      "template": {
+        "pass": true,
+        "pages": [
+          {
+            "slide_id": "S01",
+            "pass": true
+          },
+          {
+            "slide_id": "S02",
+            "pass": true
+          },
+          {
+            "slide_id": "S03",
+            "pass": true
+          },
+          {
+            "slide_id": "S04",
+            "pass": true
+          },
+          {
+            "slide_id": "S05",
+            "pass": true
+          },
+          {
+            "slide_id": "S06",
+            "pass": true
+          }
+        ]
+      },
+      "render": {
+        "pass": false,
+        "pages": [
+          {
+            "slide_id": "S01",
+            "pass": false
+          },
+          {
+            "slide_id": "S02",
+            "pass": false
+          },
+          {
+            "slide_id": "S03",
+            "pass": false
+          },
+          {
+            "slide_id": "S04",
+            "pass": false
+          },
+          {
+            "slide_id": "S05",
+            "pass": false
+          },
+          {
+            "slide_id": "S06",
+            "pass": false
+          }
+        ]
+      }
+    },
+    "checks": [
+      {
+        "id": "paper_source_available",
+        "passed": true,
+        "severity": "critical",
+        "detail": "inline"
+      },
+      {
+        "id": "paper_text_available",
+        "passed": true,
+        "severity": "unmet",
+        "detail": "text extracted"
+      },
+      {
+        "id": "template_resolved",
+        "passed": false,
+        "severity": "unmet",
+        "detail": "A default template was used because no editable template was resolved."
+      },
+      {
+        "id": "template_preserved",
+        "passed": true,
+        "severity": "unmet",
+        "detail": "True"
+      },
+      {
+        "id": "plan_validation",
+        "passed": true,
+        "severity": "unmet",
+        "detail": "[]"
+      },
+      {
+        "id": "editable_pptx_present",
+        "passed": true,
+        "severity": "critical",
+        "detail": "D:\\dsh work\\_scratch\\p2s-example-v17\\out\\main.pptx"
+      },
+      {
+        "id": "slide_count",
+        "passed": true,
+        "severity": "critical",
+        "detail": "plan=6; output=6"
+      },
+      {
+        "id": "placeholder_leftovers",
+        "passed": true,
+        "severity": "unmet",
+        "detail": "[]"
+      },
+      {
+        "id": "empty_content_placeholders",
+        "passed": true,
+        "severity": "unmet",
+        "detail": "[]"
+      },
+      {
+        "id": "notes_on_content_slides",
+        "passed": true,
+        "severity": "unmet",
+        "detail": "Some content slides have no speaker notes."
+      },
+      {
+        "id": "evidence_quotes_verified",
+        "passed": true,
+        "severity": "unmet",
+        "detail": "[]"
+      },
+      {
+        "id": "numbers_supported_by_paper",
+        "passed": true,
+        "severity": "unmet",
+        "detail": "[]"
+      },
+      {
+        "id": "visual_refs_resolved",
+        "passed": true,
+        "severity": "unmet",
+        "detail": "[]"
+      },
+      {
+        "id": "evidence_coverage",
+        "passed": true,
+        "severity": "unmet",
+        "detail": "slides_without_evidence=[]"
+      },
+      {
+        "id": "evidence_page_anchors",
+        "passed": true,
+        "severity": "unmet",
+        "detail": "content_slides_without_page_anchor=[]"
+      },
+      {
+        "id": "figure_assets_planned",
+        "passed": true,
+        "severity": "unmet",
+        "detail": "A planned figure/table reference is unresolved."
+      },
+      {
+        "id": "render_complete",
+        "passed": false,
+        "severity": "unmet",
+        "detail": "render_status=missing; pdf=None; images=0"
+      },
+      {
+        "id": "render_pages_match_slides",
+        "passed": false,
+        "severity": "unmet",
+        "detail": "pdf_pages=None; slides=6"
+      },
+      {
+        "id": "template_footer_preserved",
+        "passed": true,
+        "severity": "warning",
+        "detail": "Missing base footer texts: "
+      },
+      {
+        "id": "visual_review",
+        "passed": false,
+        "severity": "unmet",
+        "detail": "Visual inspection not recorded; inspect renders/contact_sheet.png or slide images and rerun finalize with --visual-review passed/issues."
+      },
+      {
+        "id": "text_fit",
+        "passed": true,
+        "severity": "warning",
+        "detail": "No approximate text-fit risk detected."
+      },
+      {
+        "id": "output_fonts_available",
+        "passed": false,
+        "severity": "warning",
+        "detail": "['Calibri']"
+      },
+      {
+        "id": "pdf_font_embedding",
+        "passed": false,
+        "severity": "warning",
+        "detail": "PDF font embedding could not be fully audited."
+      },
+      {
+        "id": "title_body_not_duplicated",
+        "passed": true,
+        "severity": "warning",
+        "detail": "[]"
+      },
+      {
+        "id": "version_history",
+        "passed": true,
+        "severity": "warning",
+        "detail": "1 version snapshot(s); current=v001"
+      },
+      {
+        "id": "page_diff",
+        "passed": true,
+        "severity": "warning",
+        "detail": "{\"pages_before\": 0, \"pages_after\": 6, \"pages_added\": 6, \"pages_removed\": 0, \"pages_changed\": 0, \"pages_unchanged\": 0, \"fields_changed\": {}}"
+      },
+      {
+        "id": "format_master_inheritance",
+        "passed": true,
+        "severity": "warning",
+        "detail": "Target template master/layout family and placeholder inheritance."
+      },
+      {
+        "id": "format_page_numbers",
+        "passed": true,
+        "severity": "warning",
+        "detail": "Page numbers on all content slides."
+      },
+      {
+        "id": "format_image_aspect",
+        "passed": true,
+        "severity": "warning",
+        "detail": "Placed images preserve source aspect ratio without crop/stretch."
+      },
+      {
+        "id": "format_style_hierarchy",
+        "passed": true,
+        "severity": "warning",
+        "detail": "Title style is larger than body style."
+      },
+      {
+        "id": "format_title_consistency",
+        "passed": true,
+        "severity": "warning",
+        "detail": "Content slides share the same title baseline across layouts."
+      },
+      {
+        "id": "format_export_consistency",
+        "passed": false,
+        "severity": "warning",
+        "detail": "Rendered PDF page count matches the deck."
+      },
+      {
+        "id": "renders_available",
+        "passed": false,
+        "severity": "unmet",
+        "detail": "render status is missing"
+      }
+    ]
+  },
+  "page_audit": [
+    {
+      "slide_number": 1,
+      "slide_id": "S01",
+      "role": "title",
+      "claim": "Synthetic study of a plant treatment on biomass",
+      "storyline": true,
+      "structure": true,
+      "figure": {
+        "kind": "none",
+        "present": false,
+        "reference": ""
+      },
+      "narration": {
+        "chars": 114,
+        "present": true,
+        "target": "40-600 chars"
+      },
+      "evidence": {
+        "count": 0,
+        "support": "not_applicable"
+      },
+      "template": {
+        "layout": "",
+        "ok": true
+      },
+      "render": {
+        "preview": null,
+        "ok": false
+      },
+      "pass": false
+    },
+    {
+      "slide_number": 2,
+      "slide_id": "S02",
+      "role": "problem",
+      "claim": "提高作物生物量是粮食安全的重要问题",
+      "storyline": true,
+      "structure": true,
+      "figure": {
+        "kind": "none",
+        "present": false,
+        "reference": ""
+      },
+      "narration": {
+        "chars": 64,
+        "present": true,
+        "target": "40-600 chars"
+      },
+      "evidence": {
+        "count": 3,
+        "support": "supported"
+      },
+      "template": {
+        "layout": "",
+        "ok": true
+      },
+      "render": {
+        "preview": null,
+        "ok": false
+      },
+      "pass": false
+    },
+    {
+      "slide_number": 3,
+      "slide_id": "S03",
+      "role": "approach",
+      "claim": "我们使用标准方法测定地上生物量和水分利用效率",
+      "storyline": true,
+      "structure": true,
+      "figure": {
+        "kind": "none",
+        "present": false,
+        "reference": ""
+      },
+      "narration": {
+        "chars": 83,
+        "present": true,
+        "target": "40-600 chars"
+      },
+      "evidence": {
+        "count": 3,
+        "support": "supported"
+      },
+      "template": {
+        "layout": "",
+        "ok": true
+      },
+      "render": {
+        "preview": null,
+        "ok": false
+      },
+      "pass": false
+    },
+    {
+      "slide_number": 4,
+      "slide_id": "S04",
+      "role": "results",
+      "claim": "联合处理使生物量提高了 78%",
+      "storyline": true,
+      "structure": true,
+      "figure": {
+        "kind": "none",
+        "present": false,
+        "reference": ""
+      },
+      "narration": {
+        "chars": 141,
+        "present": true,
+        "target": "40-600 chars"
+      },
+      "evidence": {
+        "count": 2,
+        "support": "supported"
+      },
+      "template": {
+        "layout": "",
+        "ok": true
+      },
+      "render": {
+        "preview": null,
+        "ok": false
+      },
+      "pass": false
+    },
+    {
+      "slide_number": 5,
+      "slide_id": "S05",
+      "role": "limitations",
+      "claim": "该研究的局限包括样本量较小、仅观察了一个生长季",
+      "storyline": true,
+      "structure": true,
+      "figure": {
+        "kind": "none",
+        "present": false,
+        "reference": ""
+      },
+      "narration": {
+        "chars": 77,
+        "present": true,
+        "target": "40-600 chars"
+      },
+      "evidence": {
+        "count": 2,
+        "support": "supported"
+      },
+      "template": {
+        "layout": "",
+        "ok": true
+      },
+      "render": {
+        "preview": null,
+        "ok": false
+      },
+      "pass": false
+    },
+    {
+      "slide_number": 6,
+      "slide_id": "S06",
+      "role": "conclusion",
+      "claim": "联合处理提高了生物量",
+      "storyline": true,
+      "structure": true,
+      "figure": {
+        "kind": "none",
+        "present": false,
+        "reference": ""
+      },
+      "narration": {
+        "chars": 92,
+        "present": true,
+        "target": "40-600 chars"
+      },
+      "evidence": {
+        "count": 3,
+        "support": "supported"
+      },
+      "template": {
+        "layout": "",
+        "ok": true
+      },
+      "render": {
+        "preview": null,
+        "ok": false
+      },
+      "pass": false
+    }
+  ],
+  "requirements": {
+    "schema_version": "paper2slides-requirements/v1",
+    "checks": [
+      {
+        "requirement": "slide_count",
+        "value": 6,
+        "expected": 6,
+        "pass": true
+      },
+      {
+        "requirement": "max_slides",
+        "value": 6,
+        "expected": 6,
+        "pass": true
+      },
+      {
+        "requirement": "language",
+        "value": "zh",
+        "expected": "zh",
+        "pass": true
+      },
+      {
+        "requirement": "audience",
+        "value": "植物科学组会",
+        "expected": "植物科学组会",
+        "pass": true
+      },
+      {
+        "requirement": "duration_min",
+        "value": 7.966666666666667,
+        "expected": 8,
+        "pass": true
+      },
+      {
+        "requirement": "output_contract_fields",
+        "expected": [
+          "editable_presentation",
+          "page_evidence",
+          "renders_and_version",
+          "status"
+        ],
+        "missing": [],
+        "pass": true,
+        "note": "Bound into result.json after this record is written."
+      },
+      {
+        "requirement": "render",
+        "value": "missing",
+        "expected": "complete",
+        "pass": false
+      }
+    ],
+    "pass": false,
+    "constraints": {
+      "max_slides": 6,
+      "slide_count": 6,
+      "duration_min": 8,
+      "audience": "植物科学组会",
+      "language": "zh",
+      "starting_deck_slide_count": null,
+      "target_slides": 6
+    }
+  },
   "template_audit": {
     "mode": "template_layouts",
-    "template_path": "D:\\dsh work\\_scratch\\p2s-example-v16\\work\\default_template.pptx",
+    "template_path": "D:\\dsh work\\_scratch\\p2s-example-v17\\work\\default_template.pptx",
     "starting_deck_path": null,
-    "base_path": "D:\\dsh work\\_scratch\\p2s-example-v16\\work\\default_template.pptx",
+    "base_path": "D:\\dsh work\\_scratch\\p2s-example-v17\\work\\default_template.pptx",
     "base_slide_count": 0,
     "default_template_used": true,
     "template_preserved": true,
@@ -483,10 +1165,13 @@
     "diff.md",
     "environment.json",
     "evidence_map.json",
+    "export_record.json",
+    "font_record.json",
     "format_audit.json",
     "gain_report.json",
     "input_manifest.json",
     "main.pptx",
+    "page_audit.json",
     "page_diff.json",
     "page_gold_standard.json",
     "page_level_evidence.json",
@@ -497,10 +1182,13 @@
     "report.md",
     "reproduce.md",
     "reproducibility.json",
+    "requirements.json",
     "run_log.json",
     "slide_plan.json",
+    "source_inventory.json",
     "speaker_notes.md",
     "template_audit.json",
+    "verification.json",
     "version_history.json",
     "versions/diff.md",
     "versions/index.json",
