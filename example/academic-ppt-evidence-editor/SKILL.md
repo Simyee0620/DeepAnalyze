@@ -15,10 +15,14 @@ The mechanical pipeline is deterministic; the **agent authors the slide plan**.
 
 1. **Read the contract first.** Read `/input/case.json` and `/input/task.md`.
    Copy `case_id` and every `output_contract` field. Do not infer the paper from
-   its filename or a domain label.
-2. **Write early.** Run `prepare` before deep editing. It writes a result/status
-   skeleton, extracted paper pages, template audit, and a **draft** plan. A
-   failure still leaves a valid partial result with an honest status.
+   its filename or a domain label. List `/input` recursively and identify the
+   actual paper/material, template, starting deck and figure files; task.md
+   may name them while case.json contains no path fields.
+2. **Write early.** Run `prepare` before deep editing. It writes extracted paper
+   pages, the template/start-deck audit, and a **draft** plan. A failure leaves
+   an explicit error to fix. The final `result.json` is written by `finalize`;
+   if the budget is nearly exhausted, run `finalize` immediately so the partial
+   or failed state is recorded rather than leaving no result.
 3. **Breadth first, then depth.** Get `prepare → plan → build → render →
    finalize` working, then improve claims, evidence, notes and figures.
 4. **Author the plan.** `slide_plan.draft.json` / `slide_plan.paper.json` are
@@ -58,6 +62,13 @@ D="python3 -B /skills/weekly-skill/scripts/paper2slides.py"
 
 # 1) Extract inputs, audit template/start deck, write a scaffold plan
 $D prepare --case /input/case.json --task /input/task.md --work /app/work
+# After `ls -R /input` and reading task.md, pass any actual paths you found:
+#   --paper /input/materials/paper.pdf  --template /input/template.pptx
+#   --starting-deck /input/starting_deck.pptx
+#   --figure-files /input/materials/figures/*.png
+#   --materials /input/materials
+# The engine also resolves paths quoted in task.md and scans materials/, but
+# explicit paths are the least ambiguous when several files exist.
 
 # 2) Author /app/work/slide_plan.json (do not deliver the draft unedited)
 $D validate --case /input/case.json --work /app/work --plan /app/work/slide_plan.json
@@ -138,7 +149,10 @@ Quality rules that the validator enforces or flags:
 - **Page evidence:** every content page has ≥ 1 evidence entry; prefer 2–4
   verbatim quotes with page/section/ref. The validator checks that the quote
   occurs in the extracted paper; a number on the slide must be supported by
-  the paper/evidence, never rounded or invented.
+  the paper/evidence, never rounded or invented. Use `page` when available;
+  for text/table/figure locators also accept `source: {locator: "§3"/"Table 1"}`
+  (or `section`/`ref`). Figure/table/page locator numbers are citations, not
+  numeric claims.
 - **Speaker notes:** 40–600 characters per content page, page-specific and in
   three parts: connect from previous, emphasize evidence/claim, anticipate a
   question or caveat. Do not repeat bullets or use generic role instructions.
@@ -155,6 +169,12 @@ Quality rules that the validator enforces or flags:
   Never use a placeholder or a fabricated chart. `table_ref` needs either an
   image/page render or real editable `table`/`table_data`. Selected visuals
   without an asset are a validation error.
+- **Native charts:** when the source provides real data, use
+  `"chart": {"kind":"column","categories":[...],"series":[{"name":"F1","values":[...]}],
+  "source_note":"Table 1"}`. Categories, series names and values must match the
+  source table/paper; the builder creates an editable chart with data labels.
+  Do not invent a curve or infer values from a bitmap; if data are unavailable,
+  use the real source image/page crop or omit the chart and record the limit.
 - **Do not add unsupported numbers.** A number must come from the paper,
   task, or case; the evidence checker reports unsupported/approximate numbers.
 
@@ -211,6 +231,13 @@ deck. It will report limits rather than invent a title or a section.
     `evidence_map.json`, `page_level_evidence.json`, `page_gold_standard.json`,
     `page_diff.json`, `diff.md`, `history/versions`, `run_log.json`,
     `format_audit.json`, `template_audit.json`, `manifest.json`.
+- **Contract-named artifacts are mirrored.** If `output_contract` names concrete
+  paths (e.g. `/app/output/deck.pptx`, `/app/output/render/deck.pdf`,
+  `/app/output/render/slide-1.png`, `/app/output/evidence.json`,
+  `/app/work/diff.json`, `/app/work/edit_report.json`), finalize copies the real
+  deck/PDF/PNGs/evidence/diff/version report there and returns an `artifacts`
+  map. Do not leave only `main.pptx`/`main.pdf` when the contract asks for other
+  names.
 - `status` is a string: complete/partial/failed/input_error. `status_detail`
   carries reasons and unmet items. A warning does not silently become complete.
 

@@ -110,9 +110,9 @@ $D finalize --case /input/case.json --work /app/work --out /app/output \
 
 ## 好效果
 
-以下都是本机实际运行的合成/公开论文验证，**不是组织方 3 个固定案例的官方结果，
-也不是官方分数**。本机没有下载到组织方固定案例；没有作任何官方分/白板分数的
-承诺。
+以下都是本机实际运行的合成/公开论文验证，**不是组织方 3 个固定案例的逐案结果**。
+组织方固定输入未下载到本机；官方只返回总分，已提交两版（61.33 与 63/100），
+没有逐案例细节。本包不宣称达到 90 分，也不伪造白板或分数。
 
 ### 1. 端到端真实渲染
 
@@ -176,10 +176,31 @@ $D finalize --case /input/case.json --work /app/work --out /app/output \
 - `gain_report.json` 只报告本地计划层代理（如标题主张数、逐页证据、讲稿长度、
   可视化页数），明确不是平台 base Agent 对照。
 
-### 6. 已知限制（如实）
+### 6. v1.6 的输入/契约/图表回归（公开合成 fixture，不是组织方固定案例）
 
-- 组织方 3 个固定案例从未下载到本机（Bohr/平台数据下载被本地 Application Control
-  阻断），因此没有官方固定案例结果或官方分数；
+- 使用一个公开解题仓库的 `caseA` 合成 fixture（`materials/paper.txt`、4 张图、
+  `template.pptx`，`case.json` 本身不写路径）。`prepare` 从 `task.md`/`materials/`
+  找到论文、模板和 4 张图，标题从 “Title: ...” 恢复为真实标题，模板模式不再是
+  default；
+- 将该 fixture 的 role/claim/figure/chart/evidence.source.locator 风格 outline
+  规范化为本包 plan：8 页中文，11/11 条引文逐字验证，数字检查 0 unsupported，
+  1 张实际论文图、1 个原生可编辑柱状图上版；构建审计记录 chart/figure；
+- 用 DSH office renderer 和 PDF renderer 真实导出 8 页 PDF/PNG 后
+  `finalize --visual-review passed` 得到 `complete`；`render/deck.pdf`、
+  `render/slide-1.png…slide-8.png`、`deck.pptx`、`evidence.json`、
+  `work/diff.json`、`work/edit_report.json` 均按 `output_contract.artifacts`
+  实际生成；`result.json` 的 `artifacts` 保留契约路径；
+- 额外回归：`.potx` 模板可打开/可构建；TXT 论文可被选中；stale render_status
+  不再能在没有真实 PDF/PNG 时伪造 complete；仅改讲稿/证据时未改页保持原样；
+  `Table 1 / §5.1` 这类 locator 不再被当成科学数字或视觉编号缺失；
+- 这是公开 fixture，不是组织方隐藏案例；它验证的是输入发现、契约产物和图表
+  链路，不代表官方得分。
+
+### 7. 已知限制（如实）
+
+- 组织方 3 个固定案例始终未下载到本机（Bohr/平台数据下载被本地 Application Control
+  阻断），因此没有逐案例结果；官方总分已有两次提交：v1.3 attempt 180295 为
+  **63/100**，更早为 61.33。v1.6 尚未官方评分，不宣称达到 90；
 - 本地没有 LibreOffice/soffice 可执行文件；上面的真实导出使用运行时 DSH office
   renderer 完成，逐页 PNG 由同一真实 PDF 渲染。若评测运行时没有可用 renderer，
   Skill 会诚实返回 partial；
@@ -190,5 +211,3 @@ $D finalize --case /input/case.json --work /app/work --out /app/output \
 - 启发式 draft 只作为脚手架，最终质量取决于测试 AI 读论文、改写主张/证据/讲稿
   和做视觉复核；`gain_report` 不是官方 base-Agent 对照；
 - 公开同题作品有更高历史分，本包不引用其代码；本次只提交本包实际运行与限制。
-
-

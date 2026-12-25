@@ -50,6 +50,8 @@ Supported roles: `title`, `problem`/`background`, `question`, `approach`/
   quote must be verbatim from the actual paper (or a clearly identified
   source/material). Include page and section/figure/table locator. Do not
   normalize a rounded number into the quote.
+  For text/table/figure-only material, `source: {locator: "§3.2"/"Table 1"}`
+  and/or `section`/`ref` is accepted when a page number is unavailable.
 - **Numbers/units/symbols.** Every number on a slide must be traceable to the
   corpus (paper + task + case). Keep original precision, unit, ±, %, p value,
   sample size, figure/table number. If a number cannot be verified, remove it
@@ -70,6 +72,10 @@ Supported roles: `title`, `problem`/`background`, `question`, `approach`/
 - For a table, provide actual rows/cells in `table`/`table_data` derived from
   the source; preserve caption, number, unit and source locator. Do not invent
   a table to look complete.
+- For real numeric chart data, use:
+  `"chart": {"kind":"column","categories":[...],"series":[{"name":"F1","values":[...]}],"source_note":"Table 1"}`.
+  Values must match the source; the builder inserts an editable chart (with
+  data labels and source footer). Never infer a curve from a bitmap.
 - If a chart is reproduced from real data, keep the source table/caption and
   record the values; do not draw a fake curve from a bitmap. If only a bitmap
   exists, use the image and note the limitation.

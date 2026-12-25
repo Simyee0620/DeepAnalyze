@@ -21,6 +21,10 @@ rendered to PDF/PNG and validated.
 - **Visuals**: actual source figures/tables or page renders; editable native
   tables when the agent supplies real table data; there is no placeholder or
   fabricated chart policy.
+- **Editable charts**: a `chart` spec with real categories/series/values becomes
+  a native PowerPoint chart (column/bar/line/area/pie) with data labels and a
+  source footer; charts are validated against the paper numbers like slide
+  text.
 - **Versioning**: immutable versions, per-page diff, rollback, run log, change
   log, template/format audit and source-deck preservation.
 - **Delivery**: real PDF and per-slide PNG previews, `result.json` (compact,
@@ -103,6 +107,19 @@ language, unsupported numbers and missing visual assets; `validate` reports
 warnings separately. A draft that merely repeats extracted fragments should be
 rewritten before build.
 
+Input discovery is case-layout tolerant: paths written in `task.md` (for
+example `materials/paper.txt`, `materials/figures/*.png`, `template.pptx`),
+case-declared paths, a `materials/` directory, and explicit
+`--paper/--template/--starting-deck/--figure-files/--materials` flags are all
+considered. The engine supports PDF, DOCX, TXT, MD and TeX papers and scans
+material directories for supplied figure images.
+
+Role-style outlines (`role`, `claim`, `figure`, `chart`, and
+`evidence.source.locator`) are normalized into the engine plan. The builder
+accepts `figure` references and creates editable native charts from real
+`chart` data, so an agent-authored outline does not need to know every internal
+field name.
+
 ## Extraction and template handling
 
 - PDF text prefers reading order (helps two-column papers), with a layout
@@ -129,6 +146,12 @@ Main deliverables under `/app/output`:
 - `speaker_notes.md`, `page_diff.json`, `diff.md`, `version_history.json`,
   `run_log.json`, `change_log.json`, `format_audit.json`,
   `template_audit.json`, `gain_report.json`, `manifest.json`.
+
+When `output_contract` names concrete artifact paths, finalize mirrors the real
+files there (for example `deck.pptx`, `render/deck.pdf`, `render/slide-1.png`,
+`evidence.json`, `work/diff.json`, `work/edit_report.json`) and exposes an
+`artifacts` map in `result.json`. Native `main.*` names remain for the Skill's
+own audit.
 
 `status` is `complete`, `partial`, `failed` or `input_error`. `complete` needs a
 real PDF + per-slide PNGs, the required slide count, a recorded visual review,
@@ -167,8 +190,16 @@ uncertain evidence is reported honestly, not fabricated.
 - A Chinese-requested deck from an English Attention PDF raised a blocking
   language error until the slide text is translated; evidence quotes remain
   verbatim in the source language.
-- No organizer fixed cases were downloadable in this authoring environment and
-  no official score is claimed. The platform's base-Agent comparison is not
+- A public synthetic case fixture with `materials/paper.txt`, four supplied
+  figures, a separate template and no path fields in case.json was resolved from
+  task.md/materials; a role-style outline was normalized, the deck carried one
+  real figure and one native editable chart, 11/11 quotes verified, the top
+  style's `Table 1 / §5.1` locators were accepted as citations, and the
+  contract paths `deck.pptx`, `render/deck.pdf`, `render/slide-1.png…` were
+  actually created. This run reached `complete` after real PDF/PNG previews.
+- Organizer fixed inputs were not downloadable in this authoring environment.
+  Earlier submitted versions received official total scores 61.33 and 63/100;
+  v1.6 is not yet officially scored. No per-case or base-Agent comparison is
   fabricated.
 
 ## Known limits

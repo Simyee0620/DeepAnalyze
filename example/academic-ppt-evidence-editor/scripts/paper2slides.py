@@ -34,6 +34,7 @@ import sys
 import tempfile
 import traceback
 import unicodedata
+import zipfile
 from collections import Counter, OrderedDict
 from datetime import datetime, timezone, timedelta
 from difflib import SequenceMatcher
@@ -49,6 +50,8 @@ try:
     from pptx.enum.dml import MSO_THEME_COLOR
     from pptx.oxml.ns import qn
     from pptx.oxml.xmlchemy import OxmlElement
+    from pptx.chart.data import CategoryChartData
+    from pptx.enum.chart import XL_CHART_TYPE, XL_LEGEND_POSITION
     PPTX_IMPORT_ERROR = ""
 except Exception as exc:  # pragma: no cover - environment dependent
     Presentation = None  # type: ignore
@@ -63,7 +66,7 @@ except Exception as exc:  # pragma: no cover
 
 
 SKILL_NAME = "academic-ppt-evidence-editor"
-SKILL_VERSION = "1.3.0"
+SKILL_VERSION = "1.6.0"
 TZ = timezone(timedelta(hours=8))
 
 TEXT_SUFFIXES = {".pdf", ".docx", ".md", ".txt", ".tex"}
@@ -260,6 +263,59 @@ def _walk_path_values(obj: Any, key_path: str = "") -> Iterable[tuple[str, str, 
             yield from _walk_path_values(v, key_path)
 
 
+def _task_file_findings(task_text: str, case_dir: Path) -> list[dict]:
+    """Find file paths embedded in task.md prose.
+
+    Real cases often say "materials/paper.txt" and "template.pptx" in the task
+    rather than in case.json. Missing this is a common cause of a Skill
+    producing an empty paper plan.
+    """
+    findings: list[dict] = []
+    if not task_text:
+        return findings
+    pattern = re.compile(
+        r"(?<![\w./:\\-])((?:[A-Za-z0-9_\-.\u4e00-\u9fff]+[/\\])*"
+        r"[A-Za-z0-9_\-.*\u4e00-\u9fff]+\.(?:pdf|docx|txt|md|tex|pptx|pptm|potx|png|jpe?g|webp))",
+        re.I,
+    )
+    roots = [case_dir, case_dir.parent, case_dir.parent.parent,
+             Path("/input"), Path("/app/input"), Path.cwd()]
+    seen: set[tuple[str, str]] = set()
+    for m in pattern.finditer(task_text):
+        raw = m.group(1).replace("\\", "/")
+        if raw.casefold() in {"task.md", "readme.md", "changelog.md"}:
+            continue
+        candidates: list[Path] = []
+        rp = Path(raw)
+        if rp.is_absolute():
+            candidates = [rp]
+        elif "*" in raw or "?" in raw:
+            for root in roots:
+                try:
+                    candidates.extend(root.glob(raw))
+                except Exception:
+                    pass
+        else:
+            for root in roots:
+                candidates.append(root / rp)
+        for p in candidates:
+            try:
+                if not p.is_file():
+                    continue
+                resolved = p.resolve()
+            except Exception:
+                continue
+            role = _classify_path(resolved, raw)
+            key = (str(resolved), role)
+            if key in seen:
+                continue
+            seen.add(key)
+            findings.append({"role": role, "key_path": f"(task:{raw})",
+                             "raw": raw, "resolved": str(resolved),
+                             "exists": True, "source": "task"})
+    return findings
+
+
 def _find_nearby(case_dir: Path, suffixes: set[str], max_depth: int = 3) -> list[Path]:
     roots = [case_dir]
     # /input is the production input root; scan it only when the case sits there
@@ -396,6 +452,61 @@ def _count_pptx_slides(path: Path) -> int | None:
         return None
 
 
+def _normalized_pptx_path(path: Path, work: Path) -> Path:
+    """Return an editable .pptx copy for .potx/.pptm inputs.
+
+    python-pptx rejects template/macro presentation content types. Patching the
+    main-part content type is safe for reading/editing the slide parts and is
+    the documented compatibility path for these inputs. The original file is
+    never modified.
+    """
+    suffix = path.suffix.lower()
+    if suffix not in {".potx", ".pptm", ".potm", ".ppsm", ".ppsx"}:
+        return path
+    try:
+        digest = hashlib.sha256(path.read_bytes()).hexdigest()[:12]
+        dest_dir = work / "normalized"
+        dest_dir.mkdir(parents=True, exist_ok=True)
+        dest = dest_dir / f"{path.stem}-{digest}.pptx"
+        if dest.is_file() and dest.stat().st_size > 0:
+            return dest
+        old_types = (
+            "application/vnd.openxmlformats-officedocument.presentationml.template.main+xml",
+            "application/vnd.openxmlformats-officedocument.presentationml.slideshow.main+xml",
+            "application/vnd.ms-powerpoint.presentation.macroEnabled.main+xml",
+            "application/vnd.ms-powerpoint.template.macroEnabled.main+xml",
+            "application/vnd.ms-powerpoint.slideshow.macroEnabled.main+xml",
+        )
+        new_type = "application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml"
+        with zipfile.ZipFile(path, "r") as zin, zipfile.ZipFile(dest, "w", zipfile.ZIP_DEFLATED) as zout:
+            for item in zin.infolist():
+                data = zin.read(item.filename)
+                if item.filename == "[Content_Types].xml":
+                    text = data.decode("utf-8")
+                    for old in old_types:
+                        text = text.replace(old, new_type)
+                    data = text.encode("utf-8")
+                zout.writestr(item, data)
+        return dest
+    except Exception:
+        return path
+
+
+def _normalize_pptx_inputs(inputs: dict, work: Path) -> dict:
+    for key, original_key in (("template_path", "template_input_original"),
+                              ("starting_deck_path", "starting_deck_input_original")):
+        value = inputs.get(key)
+        if not value:
+            continue
+        raw = Path(str(value))
+        if raw.suffix.lower() in {".potx", ".pptm", ".potm", ".ppsm", ".ppsx"}:
+            normalized = _normalized_pptx_path(raw, work)
+            if normalized != raw:
+                inputs[original_key] = str(raw)
+                inputs[key] = str(normalized)
+    return inputs
+
+
 def _pptx_content_profile(path: Path) -> dict:
     """Distinguish a substantive source deck from a template/sample deck.
 
@@ -438,7 +549,7 @@ def _pptx_content_profile(path: Path) -> dict:
                         title = t
                         break
         title_is_placeholder = bool(placeholder_re.match(title or ""))
-        if title and not title_is_placeholder and len(title) >= 4:
+        if title and not title_is_placeholder and len(title) >= 2:
             good_titles += 1
         else:
             if title:
@@ -469,7 +580,8 @@ def _pptx_content_profile(path: Path) -> dict:
 
 
 def resolve_inputs(case: Mapping, case_path: Path, task_text: str,
-                   overrides: Mapping[str, str | None] | None = None) -> dict:
+                   overrides: Mapping[str, str | None] | None = None,
+                   material_dirs: Sequence[str | Path] | None = None) -> dict:
     overrides = dict(overrides or {})
     case = copy.deepcopy(dict(case))
     case_dir = case_path.parent
@@ -482,6 +594,38 @@ def resolve_inputs(case: Mapping, case_path: Path, task_text: str,
             "resolved": str(resolved) if resolved else None,
             "exists": bool(resolved), "source": "case",
         })
+    findings.extend(_task_file_findings(task_text, case_dir))
+    scan_dirs: list[Path] = []
+    for raw in (material_dirs or []):
+        try:
+            d = Path(str(raw))
+            if not d.is_absolute():
+                d = case_dir / d
+            if d.is_dir():
+                scan_dirs.append(d)
+        except Exception:
+            pass
+    for d in (case_dir / "materials", case_dir / "input" / "materials"):
+        try:
+            if d.is_dir() and d not in scan_dirs:
+                scan_dirs.append(d)
+        except Exception:
+            pass
+    for d in scan_dirs:
+        try:
+            for p in sorted(d.rglob("*")):
+                if not p.is_file():
+                    continue
+                if p.suffix.lower() not in (TEXT_SUFFIXES | PPTX_SUFFIXES | IMAGE_SUFFIXES):
+                    continue
+                if p.name.casefold() in {"task.md", "readme.md", "readme.txt", "changelog.md"}:
+                    continue
+                role = _classify_path(p, "materials")
+                findings.append({"role": role, "key_path": f"(materials:{p.name})",
+                                 "raw": str(p), "resolved": str(p.resolve()),
+                                 "exists": True, "source": "material"})
+        except Exception:
+            pass
     # Nearby files are considered so a case can name a paper but leave the
     # template/deck to the input directory (and vice versa).
     for p in _find_nearby(case_dir, {".pdf"} | PPTX_SUFFIXES):
@@ -516,13 +660,36 @@ def resolve_inputs(case: Mapping, case_path: Path, task_text: str,
             kp = str(r.get("key_path", "")).casefold()
             nm = Path(str(r.get("resolved", ""))).name.casefold()
             return (
-                0 if r.get("source") == "case" else 1 if r.get("source") == "override" else 2,
+                0 if r.get("source") == "override" else 1 if r.get("source") == "case"
+                else 2 if r.get("source") == "task"
+                else 3 if r.get("source") == "material" else 4,
                 0 if any(k in kp or k in nm for k in prefer_keys) else 1,
                 len(kp),
             )
         return Path(sorted(cand, key=score)[0]["resolved"])
 
     paper_path = _pick("paper", ("paper", "article", "manuscript", "source"))
+    if paper_path is None:
+        # DOCX/TXT/MD/TEX papers are classified as text_material; select them
+        # when the case declares one as the paper (not task.md/README/report).
+        text_cands = []
+        for r in findings:
+            if r.get("role") != "text_material" or not r.get("resolved"):
+                continue
+            kp = str(r.get("key_path", "")).casefold()
+            nm = Path(str(r.get("resolved", ""))).name.casefold()
+            if any(x in nm for x in ("task.", "readme", "report", "notes", "rubric")):
+                continue
+            if r.get("source") == "override" or any(
+                k in kp or k in nm for k in ("paper", "article", "manuscript", "source", "论文", "材料")
+            ):
+                text_cands.append(r)
+        if text_cands:
+            def _text_score(r: dict) -> tuple:
+                kp = str(r.get("key_path", "")).casefold()
+                return (0 if r.get("source") == "override" else 1,
+                        0 if "paper" in kp else 1, len(kp))
+            paper_path = Path(sorted(text_cands, key=_text_score)[0]["resolved"])
     template_path = _pick("template", ("template", "master", "layout"))
     start_path = _pick("starting_deck", ("start", "initial", "base", "deck", "slide"))
     unknown_pptx = [Path(r["resolved"]) for r in findings if r["role"] == "pptx_unknown" and r["resolved"]]
@@ -558,7 +725,8 @@ def resolve_inputs(case: Mapping, case_path: Path, task_text: str,
     for r in findings:
         if r["role"] == "image" and r["resolved"]:
             kp = str(r.get("key_path", "")).casefold()
-            if any(k in kp for k in ("figure", "fig", "image", "asset", "material", "补充", "图")):
+            nm = Path(str(r.get("resolved", ""))).name.casefold()
+            if any(k in kp or k in nm for k in ("figure", "fig", "image", "asset", "material", "补充", "图")):
                 try:
                     figure_paths.append(Path(r["resolved"]))
                 except Exception:
@@ -2550,6 +2718,13 @@ def _visual_index(paper: Mapping) -> tuple[dict[str, dict], dict[str, dict]]:
 
 def _numbers_in_text(text: str) -> list[str]:
     s = norm_match(text)
+    # Figure/table/section/page locators are citations, not scientific values.
+    # Do not flag "[Table 1]" or "§5.2" as an unsupported numeric claim.
+    s = re.sub(
+        r"(?i)(?:fig(?:ure)?|table|tab|section|sec\.?|chapter|chap\.?|p\.?|pp\.?|page)\s*\.?\s*\d+(?:\.\d+)?",
+        " ", s,
+    )
+    s = re.sub(r"§\s*\d+(?:\.\d+)?", " ", s)
     out = []
     for m in re.finditer(r"(?<![\w.])(\d+(?:,\d{3})*(?:\.\d+)?)(?![\w])", s):
         tok = m.group(1).replace(",", "")
@@ -2559,9 +2734,34 @@ def _numbers_in_text(text: str) -> list[str]:
     return out
 
 
+def _plan_number_set(plan: Mapping) -> set[str]:
+    vals: set[str] = set()
+    for key in ("requested_slide_count", "actual_slide_count", "duration_min"):
+        if plan.get(key) is not None:
+            vals.update(_numbers_in_text(str(plan.get(key))))
+    vals.add(str(len(plan.get("slides") or [])))
+    return vals
+
+
+def _chart_numeric_text(spec: Any) -> str:
+    if not isinstance(spec, Mapping):
+        return ""
+    parts: list[str] = []
+    parts.extend(str(x) for x in (spec.get("categories") or spec.get("labels") or []))
+    series = spec.get("series") or []
+    if isinstance(series, Mapping):
+        series = [series]
+    for item in series:
+        if isinstance(item, Mapping):
+            parts.extend(str(x) for x in (item.get("values") or []))
+            if item.get("name"):
+                parts.append(str(item.get("name")))
+    return " ".join(parts)
+
+
 def _paper_number_set(paper: Mapping) -> set[str]:
     vals: set[str] = set()
-    chunks = [paper.get("full_text") or ""]
+    chunks = [paper.get("full_text") or "", paper.get("allowed_context_text") or ""]
     chunks += [v.get("caption") or "" for v in paper.get("visuals") or []]
     for chunk in chunks:
         vals.update(_numbers_in_text(str(chunk)))
@@ -2585,7 +2785,18 @@ def _normalize_plan(plan: Any) -> tuple[dict, list[dict], list[dict]]:
             continue
         s = dict(raw)
         s["slide_id"] = str(s.get("slide_id") or f"S{i:02d}")
-        s["type"] = str(s.get("type") or "content").strip().lower()
+        role_map = {
+            "title": "title", "background": "problem", "gap": "problem",
+            "problem": "problem", "question": "question", "method": "approach",
+            "approach": "approach", "methods": "approach", "results": "results",
+            "result": "results", "ablation": "ablation", "discussion": "discussion",
+            "limitation": "limitation", "limitations": "limitation",
+            "conclusion": "conclusion", "section": "section",
+        }
+        raw_type = str(s.get("type") or "").strip().lower()
+        if not raw_type and s.get("role"):
+            raw_type = role_map.get(str(s.get("role")).strip().lower(), "content")
+        s["type"] = raw_type or "content"
         title = clean_text(s.get("title") or "")
         claim = clean_text(s.get("claim") or "")
         if not title and claim:
@@ -2594,6 +2805,13 @@ def _normalize_plan(plan: Any) -> tuple[dict, list[dict], list[dict]]:
             claim = title
         s["title"] = title
         s["claim"] = claim
+        # Normalize accepted table aliases to the builder's canonical form so
+        # a validated table is never silently omitted at build time.
+        if not s.get("table") and not s.get("table_data"):
+            if isinstance(s.get("table_rows"), list):
+                s["table"] = {"rows": s.get("table_rows")}
+            elif isinstance(s.get("cells"), list):
+                s["table"] = {"rows": s.get("cells")}
         bullets = s.get("bullets") or []
         if isinstance(bullets, str):
             bullets = [bullets]
@@ -2615,11 +2833,28 @@ def _normalize_plan(plan: Any) -> tuple[dict, list[dict], list[dict]]:
                 if not isinstance(e, Mapping):
                     continue
                 e2 = dict(e)
+                src = e2.get("source")
+                locator = ""
+                if isinstance(src, Mapping):
+                    locator = clean_text(src.get("locator") or src.get("location") or "")
+                locator = clean_text(locator or e2.get("locator") or "")
+                if locator:
+                    e2["locator"] = locator
+                if e2.get("page") in (None, ""):
+                    pm = re.search(r"(?:p\.?|page)\s*(\d+)", locator, re.I)
+                    if pm:
+                        e2["page"] = pm.group(1)
                 e2["kind"] = str(e2.get("kind") or "text").lower()
                 e2["page"] = _int_or_none(e2.get("page"))
                 e2["section"] = clean_text(e2.get("section") or "")
                 e2["quote"] = clean_text(e2.get("quote") or e2.get("source_quote") or "")
                 e2["ref"] = clean_text(e2.get("ref") or e2.get("figure_ref") or "")
+                if not e2["ref"]:
+                    rm = re.search(r"(?i)\b(?:fig(?:ure)?|table|tab)\s*\.?\s*\d+", locator)
+                    if rm:
+                        e2["ref"] = rm.group(0)
+                if not e2["section"] and (locator.startswith("§") or re.search(r"(?i)\b(?:section|chapter)\b", locator)):
+                    e2["section"] = locator
                 e2["visual_id"] = e2.get("visual_id") or e2.get("figure_id")
                 clean_ev.append(e2)
         s["evidence"] = clean_ev
@@ -2632,9 +2867,18 @@ def _normalize_plan(plan: Any) -> tuple[dict, list[dict], list[dict]]:
         else:
             s["bullet_evidence"] = []
         s["notes"] = clean_text(s.get("notes") or s.get("speaker_notes") or "")
-        s["figure_id"] = s.get("figure_id") or s.get("visual_id") or s.get("figure")
-        s["figure_ref"] = clean_text(s.get("figure_ref") or s.get("figure_label") or "")
-        s["figure_caption"] = clean_text(s.get("figure_caption") or "")
+        fig_map = s.get("figure") if isinstance(s.get("figure"), Mapping) else {}
+        s["figure_id"] = s.get("figure_id") or s.get("visual_id") or (
+            fig_map.get("id") or fig_map.get("visual_id") or
+            (s.get("figure") if isinstance(s.get("figure"), str) and not fig_map else None)
+        )
+        s["figure_ref"] = clean_text(
+            s.get("figure_ref") or s.get("figure_label") or
+            (fig_map.get("ref") if fig_map else "") or ""
+        )
+        s["figure_caption"] = clean_text(
+            s.get("figure_caption") or (fig_map.get("caption") if fig_map else "") or ""
+        )
         s["table_ref"] = clean_text(s.get("table_ref") or "")
         s["source_display"] = clean_text(s.get("source_display") or s.get("source") or "")
         s["layout"] = clean_text(s.get("layout") or "")
@@ -2664,6 +2908,7 @@ def validate_plan(plan: Mapping, paper: Mapping, inputs: Mapping,
     page_count = int(paper.get("page_count") or 0)
     paper_norm = norm_match(paper.get("full_text") or "")
     num_set = _paper_number_set(paper)
+    num_set.update(_plan_number_set(normalized))
     has_text = bool(paper_norm)
     used_ids: set[str] = set()
     if not slides:
@@ -2701,9 +2946,12 @@ def validate_plan(plan: Mapping, paper: Mapping, inputs: Mapping,
         for bi, b in enumerate(s.get("bullets") or []):
             if len(b) > 175:
                 warnings.append({"code": "bullet_long", "message": f"{label} bullet {bi+1}: {len(b)} chars; shorten for the slide."})
-        if s.get("type") not in ("title", "section") and len(s.get("bullets") or []) == 0 and not s.get("figure_id") and not s.get("figure_ref"):
+        if (s.get("type") not in ("title", "section")
+                and len(s.get("bullets") or []) == 0
+                and not s.get("figure_id") and not s.get("figure_ref")
+                and not s.get("table") and not s.get("table_data") and not s.get("chart")):
             warnings.append({"code": "slide_content_missing", "message": f"{label}: no bullets, figure or table."})
-        if s.get("type") not in ("title",):
+        if s.get("type") not in ("title", "section"):
             if not s.get("evidence"):
                 errors.append({"code": "no_evidence", "message": f"{label}: no page-level evidence anchor."})
             if s.get("notes") and len(s["notes"]) < 25:
@@ -2786,7 +3034,9 @@ def validate_plan(plan: Mapping, paper: Mapping, inputs: Mapping,
                                  "message": f"{label} bullet {bi+1}: bullet_evidence index {ix} is out of range."})
         # Numbers in title/bullets should exist in paper (or be explicitly derived).
         if has_text:
-            for n in _numbers_in_text(" ".join([s.get("title", "")] + s.get("bullets", []) + [s.get("figure_caption", "")])):
+            for n in _numbers_in_text(" ".join(
+                    [s.get("title", "")] + s.get("bullets", [])
+                    + [s.get("figure_caption", ""), _chart_numeric_text(s.get("chart"))])):
                 if n not in num_set:
                     warnings.append({"code": "number_not_in_paper",
                                      "message": f"{label}: number {n!r} was not found in the extracted paper text."})
@@ -2807,7 +3057,7 @@ def validate_plan(plan: Mapping, paper: Mapping, inputs: Mapping,
     # requirement, not a suggestion. Evidence quotes may stay in the source
     # language, but slide titles (and notes) should be in the target language.
     target_language = str(
-        normalized.get("language") or inputs.get("language") or ""
+        inputs.get("language") or normalized.get("language") or ""
     ).strip().lower()
     if target_language in ("cn", "zh-cn", "chinese", "中文"):
         target_language = "zh"
@@ -2821,7 +3071,8 @@ def validate_plan(plan: Mapping, paper: Mapping, inputs: Mapping,
         chars = [c for c in (v or "") if not c.isspace()]
         return (_cjk_count(v) / len(chars)) if chars else 0.0
     content_slides = [s for s in slides if s.get("type") not in ("title", "section")]
-    language_slides = [s for s in slides if s.get("type") != "section"]
+    language_slides = [s for s in slides if s.get("type") not in ("title", "section")]
+    title_slides = [s for s in slides if s.get("type") == "title"]
     bad_titles = []
     if target_language == "zh" and language_slides:
         for s in language_slides:
@@ -2837,10 +3088,22 @@ def validate_plan(plan: Mapping, paper: Mapping, inputs: Mapping,
         code = "language_mismatch"
         msg = (f"Slide titles not in requested language {target_language!r}: "
                + ", ".join(str(x) for x in bad_titles[:8]))
-        if len(bad_titles) == len(language_slides):
-            errors.append({"code": code, "message": msg + " (all slide titles)"})
-        else:
-            warnings.append({"code": code, "message": msg})
+        # Titles are the primary visible language surface. Any explicit target
+        # language mismatch is blocking; a title slide does not silently escape
+        # the translation requirement.
+        errors.append({"code": code, "message": msg})
+    title_bad = []
+    for s in title_slides:
+        t = s.get("title") or ""
+        if target_language == "zh" and _cjk_count(t) < 2:
+            title_bad.append(s.get("slide_id") or t)
+        elif target_language == "en" and _cjk_ratio(t) > 0.2:
+            title_bad.append(s.get("slide_id") or t)
+    if title_bad:
+        warnings.append({"code": "title_slide_language",
+                         "message": "Title slide remains in the source language while content slides are targeted; "
+                                    "consider translating it or adding a target-language subtitle: "
+                                    + ", ".join(str(x) for x in title_bad[:4])})
     # Bullets should also be in the presentation language when they contain
     # prose. Technical symbols/terms are tolerated; this is advisory.
     if target_language in ("zh", "en") and content_slides:
@@ -3558,7 +3821,8 @@ def prepare(case_path: Path, work: Path, task_path: str | None = None,
             overrides: Mapping[str, str | None] | None = None,
             reset_plan: bool = False, page_renders: str | None = None,
             extra_figure_files: Sequence[str] | None = None,
-            mode: str = "auto") -> dict:
+            mode: str = "auto",
+            materials: Sequence[str] | None = None) -> dict:
     work.mkdir(parents=True, exist_ok=True)
     case_path = case_path.resolve()
     case = read_json(case_path)
@@ -3568,7 +3832,9 @@ def prepare(case_path: Path, work: Path, task_path: str | None = None,
         case = {}
         errors.append(f"Could not read a JSON object from {case_path}")
     task_text, task_file = _read_task(case, case_path, task_path)
-    inputs = resolve_inputs(case, case_path, task_text, overrides)
+    inputs = resolve_inputs(case, case_path, task_text, overrides,
+                            material_dirs=materials)
+    inputs = _normalize_pptx_inputs(inputs, work)
     inputs["task_path"] = task_file
     if extra_figure_files:
         existing = list(inputs.get("figure_files") or [])
@@ -3581,6 +3847,23 @@ def prepare(case_path: Path, work: Path, task_path: str | None = None,
         if r.get("role") in ("paper", "template", "starting_deck") and r.get("source") == "case" and not r.get("resolved"):
             errors.append(f"Explicit {r.get('role')} reference did not resolve: {r.get('raw')!r}")
     paper = _extract_paper_document(inputs, work)
+    try:
+        t = clean_text(paper.get("title") or "")
+        t = re.sub(r"^(?:title|题目|标题)\s*[:：]\s*", "", t, flags=re.I)
+        if t:
+            paper["title"] = t
+    except Exception:
+        pass
+    # Numbers that are explicitly part of the task/case are allowed on slides
+    # (dates, audience/time constraints, requested counts), in addition to the
+    # paper corpus. They are never treated as scientific evidence by themselves.
+    try:
+        paper["allowed_context_text"] = (
+            clean_text(task_text) + "\n" +
+            json.dumps(case, ensure_ascii=False, default=str)
+        )
+    except Exception:
+        pass
     if page_renders:
         try:
             prdir = Path(page_renders)
@@ -3704,6 +3987,7 @@ def prepare(case_path: Path, work: Path, task_path: str | None = None,
         source_substantive and (
             wants_edit or no_paper
             or (distinct_template_and_source and not explicitly_generate)
+            or (not distinct_template_and_source and not explicitly_generate)
         )
     )
     if requested_mode == "migrate" and not distinct_template_and_source:
@@ -3762,6 +4046,17 @@ def prepare(case_path: Path, work: Path, task_path: str | None = None,
              else "The source deck is reference material; the target template receives the paper-derived plan."),
         ])
         template_audit["decisions"] = decisions
+        # The audit's source-preservation warning is wrong once the target
+        # template is the base (generate/adapt). Remove it and keep provenance
+        # clear for the agent and reviewers.
+        template_audit["warnings"] = [
+            w for w in (template_audit.get("warnings") or [])
+            if "starting deck styles will be preserved" not in str(w)
+        ]
+        warnings = [
+            w for w in warnings
+            if "starting deck styles will be preserved" not in str(w)
+        ]
     elif source_edit:
         template_audit["mode"] = "starting_deck_edit"
         template_audit["content_plan"] = "source_deck"
@@ -4511,9 +4806,10 @@ def _fill_slide(slide: Any, prs: Any, plan_slide: Mapping, paper: Mapping,
         image_path = (work / str(visual["page_image"])).resolve()
     if visual and image_path is None:
         result["warnings"].append(f"{plan_slide.get('slide_id')}: no image asset for {visual.get('label')}")
+    chart_spec = plan_slide.get("chart") if isinstance(plan_slide.get("chart"), Mapping) else None
     # Table data, if provided explicitly, takes the content region.
     table_spec = plan_slide.get("table") or plan_slide.get("table_data")
-    if table_spec and not image_path and bodies:
+    if table_spec and not image_path and not chart_spec and bodies:
         # Keep the first body placeholder as the table region; remove others.
         body = bodies[0]
         rect = _rect_tuple(body)
@@ -4533,7 +4829,7 @@ def _fill_slide(slide: Any, prs: Any, plan_slide: Mapping, paper: Mapping,
     for pic in pictures[1:]:
         _remove_shape(pic)
     body = bodies[0] if bodies else None
-    if image_path:
+    if image_path or chart_spec:
         if image_rect is None:
             if len(bodies) >= 2:
                 image_rect = _rect_tuple(bodies[1])
@@ -4607,8 +4903,11 @@ def _fill_slide(slide: Any, prs: Any, plan_slide: Mapping, paper: Mapping,
         _add_textbox(slide, text_rect, bullets, bullet=True, font_size=20,
                      latin=fonts.get("latin") or "Calibri", ea=fonts.get("ea") or "",
                      name="Added body")
-    # Image and caption.
-    if visual and image_path and image_rect:
+    # Chart, or image and caption.
+    if chart_spec and image_rect:
+        if _add_chart_shape(slide, chart_spec, image_rect, fonts) is None:
+            result["warnings"].append(f"{plan_slide.get('slide_id')}: chart could not be inserted.")
+    elif visual and image_path and image_rect:
         caption = clean_text(plan_slide.get("figure_caption") or visual.get("caption") or "")
         cap_h = 0
         if caption:
@@ -4623,7 +4922,10 @@ def _fill_slide(slide: Any, prs: Any, plan_slide: Mapping, paper: Mapping,
     elif visual and not image_path:
         result["warnings"].append(f"{plan_slide.get('slide_id')}: figure/table image missing; slide keeps its text claim.")
     # Source footer.
-    _add_source_footer(slide, prs, plan_slide.get("source_display") or "", fonts)
+    source_display = plan_slide.get("source_display") or (
+        clean_text(chart_spec.get("source_note") or "") if chart_spec else ""
+    )
+    _add_source_footer(slide, prs, source_display, fonts)
     _remove_empty_placeholders(slide)
     if notes:
         _set_notes(slide, notes)
@@ -4641,6 +4943,87 @@ def _set_notes(slide: Any, notes: str) -> None:
         slide.notes_slide.notes_text_frame.text = notes
     except Exception:
         pass
+
+
+def _add_chart_shape(slide: Any, spec: Any, rect: tuple[int, int, int, int],
+                     fonts: Mapping) -> Any | None:
+    try:
+        if not isinstance(spec, Mapping):
+            return None
+        categories = [str(x) for x in (spec.get("categories") or spec.get("labels") or [])]
+        raw_series = spec.get("series") or []
+        if isinstance(raw_series, Mapping):
+            raw_series = [raw_series]
+        series: list[tuple[str, list[float]]] = []
+        for si, item in enumerate(raw_series or [], 1):
+            if isinstance(item, Mapping):
+                name = str(item.get("name") or f"Series {si}")
+                values = item.get("values") or []
+            else:
+                name = f"Series {si}"
+                values = item if isinstance(item, list) else []
+            nums = []
+            for val in values:
+                try:
+                    nums.append(float(val))
+                except Exception:
+                    nums.append(0.0)
+            if nums:
+                series.append((name, nums))
+        if not categories or not series:
+            return None
+        data = CategoryChartData()
+        data.categories = categories
+        for name, values in series:
+            data.add_series(name, values[:len(categories)])
+        kind = str(spec.get("kind") or spec.get("type") or "column").strip().lower()
+        chart_type = {
+            "column": XL_CHART_TYPE.COLUMN_CLUSTERED,
+            "columns": XL_CHART_TYPE.COLUMN_CLUSTERED,
+            "bar": XL_CHART_TYPE.BAR_CLUSTERED,
+            "bar_h": XL_CHART_TYPE.BAR_CLUSTERED,
+            "line": XL_CHART_TYPE.LINE_MARKERS,
+            "area": XL_CHART_TYPE.AREA,
+            "pie": XL_CHART_TYPE.PIE,
+        }.get(kind, XL_CHART_TYPE.COLUMN_CLUSTERED)
+        shape = slide.shapes.add_chart(chart_type, rect[0], rect[1], rect[2], rect[3], data)
+        chart = shape.chart
+        title = clean_text(spec.get("title") or "")
+        if title:
+            chart.has_title = True
+            chart.chart_title.text_frame.text = title
+        else:
+            chart.has_title = False
+        if len(series) > 1:
+            chart.has_legend = True
+            try:
+                chart.legend.position = XL_LEGEND_POSITION.BOTTOM
+                chart.legend.include_in_layout = False
+            except Exception:
+                pass
+        else:
+            chart.has_legend = False
+        try:
+            plot = chart.plots[0]
+            plot.has_data_labels = True
+            dl = plot.data_labels
+            dl.number_format = "0.0"
+            dl.number_format_is_linked = False
+            try:
+                plot.gap_width = 70
+            except Exception:
+                pass
+        except Exception:
+            pass
+        try:
+            chart.font.size = Pt(10)
+            if fonts.get("latin"):
+                chart.font.name = fonts.get("latin")
+        except Exception:
+            pass
+        return shape
+    except Exception:
+        return None
 
 
 def _add_table_shape(slide: Any, spec: Any, rect: tuple[int, int, int, int], fonts: Mapping) -> Any | None:
@@ -4705,6 +5088,7 @@ def _clean_generated_output(out: Path) -> None:
         "version_history.json", "page_diff.json", "diff.md", "run_log.json",
         "rollback.json", "input_manifest.json", "paper_evidence.md", "environment.json",
         "page_gold_standard.json", "reproduce.md", "format_audit.json",
+        "render_status.json",
     ]
     for name in names:
         p = out / name
@@ -4753,7 +5137,7 @@ PAGE_DIFF_SCHEMA = "paper2slides-page-diff/v1"
 VERSION_DIFF_FIELDS = (
     "type", "title", "claim", "bullets", "notes", "evidence", "bullet_evidence",
     "source_display", "figure_id", "figure_ref", "figure_caption", "table_ref",
-    "layout", "table", "table_data",
+    "layout", "table", "table_data", "chart",
 )
 
 
@@ -5190,13 +5574,20 @@ def build_deck(case_path: Path, plan_path: Path | None, work: Path, out: Path,
     source_by_index = {i: s for i, s in enumerate(source_slides)}
     def _slide_content_key(s: Mapping) -> str:
         fields = (
-            "type", "title", "claim", "subtitle", "bullets", "notes", "evidence",
+            "type", "title", "claim", "subtitle", "bullets",
             "figure_id", "figure_ref", "figure_caption", "table_ref", "layout",
-            "table", "table_data", "source_display", "bullet_evidence",
+            "table", "table_data", "chart", "source_display",
         )
         return json.dumps({k: s.get(k) for k in fields}, ensure_ascii=False, sort_keys=True, default=str)
     if base_path and Path(base_path).is_file():
-        prs = Presentation(str(base_path))
+        try:
+            prs = Presentation(str(base_path))
+        except Exception as exc:
+            warnings.append(
+                f"Could not open base presentation {base_path} ({type(exc).__name__}: {exc}); "
+                "falling back to a default editable template. Template fidelity is partial."
+            )
+            prs = Presentation()
     else:
         prs = Presentation()
     warnings: list[str] = []
@@ -5215,7 +5606,7 @@ def build_deck(case_path: Path, plan_path: Path | None, work: Path, out: Path,
     for i, plan_slide in enumerate(slides):
         has_fig = bool(plan_slide.get("figure_id") or plan_slide.get("table_ref")
                        or plan_slide.get("figure_ref") or plan_slide.get("table")
-                       or plan_slide.get("table_data"))
+                       or plan_slide.get("table_data") or plan_slide.get("chart"))
         stype = str(plan_slide.get("type") or "content")
         footer_copy = {"copied": 0, "skipped": []}
         old_had_footer = False
@@ -5231,6 +5622,15 @@ def build_deck(case_path: Path, plan_path: Path | None, work: Path, out: Path,
                 # numbers. This is what makes local edits source-preserving.
                 preserved = True
                 reused_count += 1
+                notes_updated = False
+                try:
+                    src_notes = clean_text(source_by_index[i].get("notes") or "")
+                    new_notes = clean_text(plan_slide.get("notes") or "")
+                    if new_notes and new_notes != src_notes:
+                        _set_notes(slide, new_notes)
+                        notes_updated = True
+                except Exception:
+                    notes_updated = False
                 final_slide_info.append({
                     "slide_id": plan_slide.get("slide_id"),
                     "origin": "preserved",
@@ -5241,6 +5641,7 @@ def build_deck(case_path: Path, plan_path: Path | None, work: Path, out: Path,
                     "warnings": [],
                     "page_number": {"added": False, "reason": "preserved edit page"},
                     "preserved": True,
+                    "notes_updated": notes_updated,
                 })
                 continue
             old_layout = _layout_info(slide.slide_layout)
@@ -5686,6 +6087,7 @@ def render_deck(pptx: Path, out: Path, pdf: str | Path | None = None,
         "schema_version": "paper2slides-render-status/v1",
         "generated_at": now_iso(),
         "status": status,
+        "pptx_sha256": sha256_file(pptx) if pptx.is_file() else None,
         "pdf": str(pdf_path.relative_to(out)) if pdf_path and out in pdf_path.resolve().parents else (str(pdf_path) if pdf_path else None),
         "pdf_font_audit": pdf_info,
         "slide_images": [str(Path(x).relative_to(out)) for x in image_files if out in Path(x).resolve().parents],
@@ -5721,13 +6123,21 @@ def _default_contract() -> dict:
 
 
 def _bind_contract(case: Mapping, result: dict) -> dict:
-    original = case.get("output_contract") if isinstance(case, Mapping) else None
+    original = _deep_find_contract(case) if isinstance(case, Mapping) else None
     if isinstance(original, Mapping) and original:
         contract = dict(original)
         source = "case.output_contract"
     else:
         contract = _default_contract()
         source = "inferred_from_task_requirements"
+    # A nested artifacts map (common in editable-deck cases) names concrete
+    # paths. Preserve those paths for the contract fields; the mirroring step
+    # actually creates every artifact. The hash/detail copy stays in files.
+    if isinstance(contract.get("artifacts"), Mapping):
+        result["artifacts"] = {
+            str(k): str(v) for k, v in contract["artifacts"].items()
+            if isinstance(v, str)
+        }
     aliases = {
         "editable_presentation": "presentation", "presentation_file": "presentation",
         "pptx": "presentation", "deck": "presentation", "main_result": "presentation",
@@ -5914,6 +6324,136 @@ def _compact_result(result: Mapping, case: Mapping) -> dict:
     return out
 
 
+def _artifact_source_map(out: Path, work: Path) -> dict[str, Path | None]:
+    return {
+        "pptx": out / "main.pptx",
+        "pdf": out / "main.pdf",
+        "evidence": out / "evidence_map.json",
+        "page_evidence": out / "page_level_evidence.json" if (out / "page_level_evidence.json").is_file() else out / "evidence_map.json",
+        "diff": out / "page_diff.json",
+        "page_diff": out / "page_diff.json",
+        "version": out / "version_history.json" if (out / "version_history.json").is_file() else work / "versions" / "index.json",
+        "edit_report": out / "version_history.json" if (out / "version_history.json").is_file() else work / "versions" / "index.json",
+        "report": out / "report.md",
+        "notes": out / "speaker_notes.md",
+        "result": out / "result.json",
+        "manifest": out / "manifest.json",
+    }
+
+
+def _mirror_contract_artifacts(case: Mapping, out: Path, work: Path) -> list[str]:
+    """Create the artifact paths named by the case output contract.
+
+    Organizer cases may ask for `/app/output/deck.pptx`, `render/deck.pdf`,
+    `render/slide-1.png`, `evidence.json`, etc. The engine's native names are
+    main.*; mirror (copy) the real artifacts to the contract locations rather
+    than pretending the contract is satisfied by a JSON pointer alone.
+    """
+    contract = _deep_find_contract(case)
+    requested: list[str] = []
+
+    def walk(obj: Any) -> None:
+        if isinstance(obj, str):
+            if re.search(r"\.(pptx|pdf|png|jpe?g|webp|json|md)$", obj, re.I):
+                requested.append(obj)
+        elif isinstance(obj, Mapping):
+            for v in obj.values():
+                walk(v)
+        elif isinstance(obj, (list, tuple)):
+            for v in obj:
+                walk(v)
+
+    walk(contract)
+    sources = _artifact_source_map(out, work)
+    made: list[str] = []
+
+    def _copy(src: Path, dest: Path) -> None:
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        if src.resolve() == dest.resolve():
+            return
+        if dest.exists():
+            try:
+                dest.chmod(0o666)
+            except Exception:
+                pass
+        shutil.copy2(src, dest)
+        try:
+            dest.chmod(0o666)
+        except Exception:
+            pass
+
+    for raw in requested:
+        s = str(raw).strip()
+        # Only mirror contract paths that point into the sanctioned runtime
+        # output/work roots, or are relative artifact names.
+        if s.startswith("/app/output/"):
+            dest = out / s[len("/app/output/"):]
+        elif s.startswith("/app/work/"):
+            dest = work / s[len("/app/work/"):]
+        elif s.startswith("output/"):
+            dest = out / s[len("output/"):]
+        elif s.startswith("work/"):
+            dest = work / s[len("work/"):]
+        elif not Path(s).is_absolute() and "/" not in s:
+            dest = out / s
+        else:
+            continue
+        name = dest.name.casefold()
+        suffix = dest.suffix.lower()
+        src: Path | None = None
+        if suffix == ".pptx":
+            src = sources["pptx"]
+        elif suffix == ".pdf":
+            src = sources["pdf"]
+        elif suffix in (".png", ".jpg", ".jpeg", ".webp"):
+            # Prefer a requested page number (slide-3.png); otherwise page 1,
+            # and create sibling page images below.
+            m = re.search(r"slide[-_]?0*(\d+)", name)
+            num = int(m.group(1)) if m else 1
+            renders = sorted((out / "renders").glob("slide_*.png"))
+            src = renders[num - 1] if 0 < num <= len(renders) else (renders[0] if renders else None)
+        elif suffix == ".md":
+            src = sources["notes"] if any(k in name for k in ("note", "speaker", "讲稿")) else sources["report"]
+        elif suffix == ".json":
+            if "evidence" in name:
+                src = sources["evidence"]
+            elif "diff" in name:
+                src = sources["diff"]
+            elif any(k in name for k in ("edit", "version", "history", "report")):
+                src = sources["edit_report"]
+            elif re.search(r"\.v\d+\.json$", name):
+                src = sources["version"]
+            elif "manifest" in name:
+                src = sources["manifest"]
+            elif "result" in name:
+                src = sources["result"]
+            else:
+                src = sources["evidence"]
+        if not src or not src.is_file():
+            continue
+        try:
+            _copy(src, dest)
+            made.append(str(dest))
+            # For a named slide-1.png, also publish the remaining page
+            # previews with the same naming convention.
+            if suffix in (".png", ".jpg", ".jpeg", ".webp"):
+                m = re.search(r"slide[-_]?0*(\d+)", name)
+                if m:
+                    renders = sorted((out / "renders").glob("slide_*.png"))
+                    prefix = dest.name[:m.start(1)]
+                    suffix_name = dest.name[m.end(1):]
+                    for i, render in enumerate(renders, 1):
+                        target = dest.parent / f"{prefix}{i}{suffix_name}"
+                        if target.resolve() == dest.resolve():
+                            continue
+                        if target.resolve() != render.resolve():
+                            _copy(render, target)
+                        made.append(str(target))
+        except Exception:
+            continue
+    return sorted(set(made))
+
+
 def _plan_metrics(plan: Mapping, target_language: str, target_count: int | None) -> dict:
     slides = [s for s in (plan.get("slides") or []) if isinstance(s, Mapping)]
     generic = {
@@ -6017,6 +6557,7 @@ def _evidence_analysis(plan: Mapping, paper: Mapping) -> dict:
     page_count = int(paper.get("page_count") or 0)
     by_id, by_label = _visual_index(paper)
     num_set = _paper_number_set(paper)
+    num_set.update(_plan_number_set(plan))
     slides_out = []
     page_level = []
     total_quotes = 0
@@ -6055,10 +6596,12 @@ def _evidence_analysis(plan: Mapping, paper: Mapping) -> dict:
                 status = "page_invalid"
             if ref and ref_found is False:
                 issues.append("reference_not_in_registry")
-                status = "reference_missing"
+                if not quote_found:
+                    status = "reference_missing"
             if vid and vid_found is False:
                 issues.append("visual_id_not_found")
-                status = "reference_missing"
+                if not quote_found:
+                    status = "reference_missing"
             if quote:
                 total_quotes += 1
                 if quote_found:
@@ -6066,14 +6609,18 @@ def _evidence_analysis(plan: Mapping, paper: Mapping) -> dict:
             sources.append({
                 "evidence_index": ei, "kind": e.get("kind") or "text",
                 "page": page, "section": e.get("section") or "",
+                "locator": e.get("locator") or "",
                 "ref": ref, "visual_id": vid or None, "quote": quote,
                 "quote_found_verbatim": quote_found,
                 "quote_on_declared_page": page_found,
                 "reference_found": ref_found, "visual_id_found": vid_found,
                 "status": status, "issues": issues,
             })
-        text_for_numbers = " ".join([s.get("title") or ""] + list(s.get("bullets") or [])
-                                    + ([s.get("figure_caption")] if s.get("figure_caption") else []))
+        text_for_numbers = " ".join(
+            [s.get("title") or ""] + list(s.get("bullets") or [])
+            + ([s.get("figure_caption")] if s.get("figure_caption") else [])
+            + [_chart_numeric_text(s.get("chart"))]
+        )
         nums = _numbers_in_text(text_for_numbers)
         unsupported = [n for n in nums if n not in num_set]
         total_numbers += len(nums)
@@ -6086,10 +6633,10 @@ def _evidence_analysis(plan: Mapping, paper: Mapping) -> dict:
         if table_ref and _norm_ref(table_ref) not in by_label:
             missing_visuals.append(table_ref)
         if not sources:
-            support = "not_applicable" if s.get("type") == "title" else "missing"
+            support = "not_applicable" if s.get("type") in ("title", "section") else "missing"
         elif any(x["status"] in ("quote_missing", "page_mismatch", "page_invalid", "reference_missing") for x in sources):
             support = "partial"
-        elif s.get("type") == "title":
+        elif s.get("type") in ("title", "section"):
             support = "not_applicable"
         else:
             support = "supported"
@@ -6670,11 +7217,21 @@ def finalize(case_path: Path, work: Path, out: Path, pdf: str | Path | None = No
                                    template_audit)
         plan = validation.get("plan") or plan
     # Renders.
-    render_status = read_json(out / "render_status.json")
-    if pdf or renders_dir or not isinstance(render_status, Mapping):
-        render_status = render_deck(out / "main.pptx", out, pdf=pdf, renders_dir=renders_dir)
-    renders = render_status if isinstance(render_status, Mapping) else {}
     main_pptx = out / "main.pptx"
+    render_status = read_json(out / "render_status.json")
+    cached_complete = (
+        isinstance(render_status, Mapping)
+        and render_status.get("status") == "complete"
+        and main_pptx.is_file()
+        and render_status.get("pptx_sha256") == sha256_file(main_pptx)
+        and (out / str(render_status.get("pdf"))).is_file()
+        and all((out / str(x)).is_file() for x in (render_status.get("slide_images") or []))
+    ) if isinstance(render_status, Mapping) and render_status.get("pdf") else False
+    if pdf or renders_dir or not isinstance(render_status, Mapping) or (
+        render_status.get("status") == "complete" and not cached_complete
+    ):
+        render_status = render_deck(main_pptx, out, pdf=pdf, renders_dir=renders_dir)
+    renders = render_status if isinstance(render_status, Mapping) else {}
     output_audit = audit_pptx(main_pptx, "output") if main_pptx.is_file() else {"error": "main.pptx missing"}
     # Add slide numbers to the plan.
     for i, s in enumerate(plan.get("slides") or [], 1):
@@ -6693,6 +7250,19 @@ def finalize(case_path: Path, work: Path, out: Path, pdf: str | Path | None = No
             text_fit = _text_fit_report(prs)
             leftover_placeholders = _placeholder_leftovers(prs)
             empty_placeholders = _empty_content_placeholders(prs)
+            preserved_nums = {
+                int(x.get("slide_index") or x.get("slide_number") or 0)
+                for x in (build_audit.get("slide_reports") or build_audit.get("slides") or [])
+                if isinstance(x, Mapping) and (x.get("preserved") or x.get("origin") == "preserved")
+            }
+            if preserved_nums:
+                # A local edit intentionally keeps untouched source slide XML;
+                # legacy template placeholders on those pages are source
+                # content, not builder leftovers. Do not fail the edit for them.
+                leftover_placeholders = [x for x in leftover_placeholders
+                                         if int(x.get("slide_number") or 0) not in preserved_nums]
+                empty_placeholders = [x for x in empty_placeholders
+                                      if int(x.get("slide_number") or 0) not in preserved_nums]
             format_audit = _format_audit_report(prs, plan, template_audit, output_audit, renders)
         except Exception as exc:
             text_fit = {"error": f"{type(exc).__name__}: {exc}"}
@@ -6752,7 +7322,8 @@ def finalize(case_path: Path, work: Path, out: Path, pdf: str | Path | None = No
     check("slide_count", out_count == plan_count, "critical", f"plan={plan_count}; output={out_count}")
     check("placeholder_leftovers", not leftover_placeholders, "unmet", str(leftover_placeholders[:3]))
     check("empty_content_placeholders", not empty_placeholders, "unmet", str(empty_placeholders[:4]))
-    check("notes_on_content_slides", all((s.get("notes") or "").strip() for s in plan.get("slides") or [] if s.get("type") != "title"), "unmet",
+    check("notes_on_content_slides", all((s.get("notes") or "").strip() for s in plan.get("slides") or []
+                                         if s.get("type") not in ("title", "section")), "unmet",
           "Some content slides have no speaker notes.")
     check("evidence_quotes_verified", not quote_issues, "unmet", str(quote_issues[:3]))
     check("numbers_supported_by_paper", not number_issues, "unmet", str(number_issues[:5]))
@@ -6760,6 +7331,15 @@ def finalize(case_path: Path, work: Path, out: Path, pdf: str | Path | None = No
     missing_support = [x.get("slide_id") for x in evidence.get("slides") or []
                        if x.get("support") == "missing"]
     check("evidence_coverage", not missing_support, "unmet", f"slides_without_evidence={missing_support}")
+    unanchored_evidence = [
+        x.get("slide_id") for x in evidence.get("slides") or []
+        if x.get("support") != "not_applicable"
+        and not any(isinstance(src, Mapping) and (
+            src.get("page") is not None or src.get("locator") or src.get("section") or src.get("ref"))
+                    for src in (x.get("sources") or []))
+    ]
+    check("evidence_page_anchors", not unanchored_evidence, "unmet",
+          f"content_slides_without_page_anchor={unanchored_evidence}")
     check("figure_assets_planned", all(
         (not (s.get("figure_id") or s.get("figure_ref")))
         or (s.get("figure_id") and str(s.get("figure_id")) in {v.get("id") for v in paper.get("visuals") or []})
@@ -7290,6 +7870,9 @@ def finalize(case_path: Path, work: Path, out: Path, pdf: str | Path | None = No
     result["input_manifest"] = "input_manifest.json"
     result["environment"] = "environment.json"
     result = _bind_contract(case, result)
+    # Mirror real artifacts to any contract-named locations before the file
+    # manifest is computed so result.json lists them too.
+    _mirror_contract_artifacts(case, out, work)
     files_map = {}
     for p in sorted(out.rglob("*")):
         if not p.is_file():
@@ -7351,13 +7934,15 @@ def run_pipeline(case_path: Path, work: Path, out: Path, plan_path: Path | None 
                  overrides: Mapping[str, str | None] | None = None,
                  page_renders: str | None = None,
                  extra_figure_files: Sequence[str] | None = None,
-                 mode: str = "auto") -> dict:
+                 mode: str = "auto",
+                 materials: Sequence[str] | None = None) -> dict:
     work.mkdir(parents=True, exist_ok=True)
     out.mkdir(parents=True, exist_ok=True)
     need_prepare = not (work / "paper" / "paper.json").is_file() or not (work / "input_manifest.json").is_file()
     if need_prepare or reset_plan:
         prepare(case_path, work, task_path=task_path, overrides=overrides, reset_plan=reset_plan,
-                page_renders=page_renders, extra_figure_files=extra_figure_files, mode=mode)
+                page_renders=page_renders, extra_figure_files=extra_figure_files, mode=mode,
+                materials=materials)
     plan_path = Path(plan_path) if plan_path else (work / "slide_plan.json")
     if not plan_path.is_file():
         plan_path = work / "slide_plan.draft.json"
@@ -7376,7 +7961,8 @@ def _cmd_prepare(args: argparse.Namespace) -> int:
                    overrides={"paper": args.paper, "template": args.template,
                               "starting_deck": args.starting_deck},
                    reset_plan=args.reset_plan, page_renders=args.page_renders,
-                   extra_figure_files=args.figure_files, mode=args.mode)
+                   extra_figure_files=args.figure_files, mode=args.mode,
+                   materials=getattr(args, "materials", None))
     print(json.dumps(prep, ensure_ascii=False, indent=1))
     return 0
 
@@ -7430,7 +8016,8 @@ def _cmd_run(args: argparse.Namespace) -> int:
                        overrides={"paper": args.paper, "template": args.template,
                                   "starting_deck": args.starting_deck},
                        page_renders=args.page_renders,
-                       extra_figure_files=args.figure_files, mode=args.mode)
+                       extra_figure_files=args.figure_files, mode=args.mode,
+                       materials=getattr(args, "materials", None))
     return 0 if res.get("summary", {}).get("status") in ("complete", "partial") else 1
 
 
@@ -7447,6 +8034,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     p.add_argument("--starting-deck", dest="starting_deck")
     p.add_argument("--page-renders", dest="page_renders", default=None,
                    help="Directory of externally rendered PDF page images (page_001.png...)")
+    p.add_argument("--materials", nargs="*", default=None,
+                   help="Directory/file paths for paper/material resources (paper, figures, templates)")
     p.add_argument("--mode", choices=("auto", "migrate", "generate", "preserve", "edit"), default="auto",
                    help="auto: migrate a distinct source deck into a target template; generate: paper->target template")
     p.add_argument("--figure-files", dest="figure_files", nargs="*", default=None,
@@ -7513,6 +8102,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     p.add_argument("--page-renders", dest="page_renders", default=None)
     p.add_argument("--mode", choices=("auto", "migrate", "generate", "preserve", "edit"), default="auto")
     p.add_argument("--figure-files", dest="figure_files", nargs="*", default=None)
+    p.add_argument("--materials", nargs="*", default=None)
     p.add_argument("--reset-plan", action="store_true")
     p.set_defaults(func=_cmd_run)
     args = parser.parse_args(argv)
@@ -7526,4 +8116,3 @@ def main(argv: Sequence[str] | None = None) -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
-

@@ -62,3 +62,10 @@ unrecorded review prevents `complete`.
 A failed or partial run still writes a valid JSON result and states what is
 missing. Do not omit `result.json` or substitute an artifact description for an
 actual file.
+
+When the case output contract names concrete artifact paths, `finalize` mirrors
+the real files into those locations (for example `deck.pptx`,
+`render/deck.pdf`, `render/slide-1.png` plus sibling page images,
+`evidence.json`, `work/diff.json`, `work/edit_report.json`) and keeps an
+`artifacts` map. A path-only JSON pointer without the actual file is not
+sufficient.

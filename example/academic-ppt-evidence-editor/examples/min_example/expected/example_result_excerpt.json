@@ -5,9 +5,9 @@
   "title": "Synthetic study of a plant treatment on biomass",
   "skill": {
     "name": "academic-ppt-evidence-editor",
-    "version": "1.3.0"
+    "version": "1.6.0"
   },
-  "generated_at": "2026-12-24T20:29:30+08:00",
+  "generated_at": "2026-12-25T21:00:03+08:00",
   "status": "partial",
   "status_detail": {
     "overall": "partial",
@@ -52,7 +52,7 @@
       },
       {
         "item": "plan_warning",
-        "reason": "language_mismatch: Slide titles not in requested language 'zh': S01"
+        "reason": "title_slide_language: Title slide remains in the source language while content slides are targeted; consider translating it or adding a target-language subtitle: S01"
       }
     ],
     "counts": {
@@ -108,6 +108,7 @@
       "figure_id": null,
       "figure_ref": "",
       "table_ref": "",
+      "chart": null,
       "rendered_preview": null
     },
     {
@@ -151,6 +152,7 @@
       "figure_id": null,
       "figure_ref": "",
       "table_ref": "",
+      "chart": null,
       "rendered_preview": null
     },
     {
@@ -194,6 +196,7 @@
       "figure_id": null,
       "figure_ref": "",
       "table_ref": "",
+      "chart": null,
       "rendered_preview": null
     },
     {
@@ -228,6 +231,7 @@
       "figure_id": null,
       "figure_ref": "",
       "table_ref": "",
+      "chart": null,
       "rendered_preview": null
     },
     {
@@ -262,6 +266,7 @@
       "figure_id": null,
       "figure_ref": "",
       "table_ref": "",
+      "chart": null,
       "rendered_preview": null
     },
     {
@@ -305,6 +310,7 @@
       "figure_id": null,
       "figure_ref": "",
       "table_ref": "",
+      "chart": null,
       "rendered_preview": null
     }
   ],
@@ -323,7 +329,7 @@
   "qa": {
     "passed": false,
     "status_overall": "partial",
-    "check_count": 32,
+    "check_count": 33,
     "failed_checks": [
       {
         "id": "template_resolved",
@@ -389,15 +395,15 @@
       },
       {
         "item": "plan_warning",
-        "reason": "language_mismatch: Slide titles not in requested language 'zh': S01"
+        "reason": "title_slide_language: Title slide remains in the source language while content slides are targeted; consider translating it or adding a target-language subtitle: S01"
       }
     ]
   },
   "template_audit": {
     "mode": "template_layouts",
-    "template_path": "D:\\dsh work\\_scratch\\p2s-example-new\\work\\default_template.pptx",
+    "template_path": "D:\\dsh work\\_scratch\\p2s-example-v16\\work\\default_template.pptx",
     "starting_deck_path": null,
-    "base_path": "D:\\dsh work\\_scratch\\p2s-example-new\\work\\default_template.pptx",
+    "base_path": "D:\\dsh work\\_scratch\\p2s-example-v16\\work\\default_template.pptx",
     "base_slide_count": 0,
     "default_template_used": true,
     "template_preserved": true,
