@@ -5,9 +5,9 @@
   "title": "Synthetic study of a plant treatment on biomass",
   "skill": {
     "name": "academic-ppt-evidence-editor",
-    "version": "1.8.0"
+    "version": "1.9.0"
   },
-  "generated_at": "2026-12-25T21:30:23+08:00",
+  "generated_at": "2026-12-25T21:46:01+08:00",
   "status": "partial",
   "status_detail": {
     "overall": "partial",
@@ -330,79 +330,64 @@
     "passed": false,
     "status_overall": "partial",
     "check_count": 33,
-    "failed_checks": [
-      {
-        "id": "template_resolved",
-        "passed": false,
-        "severity": "unmet",
-        "detail": "A default template was used because no editable template was resolved."
-      },
-      {
-        "id": "render_complete",
-        "passed": false,
-        "severity": "unmet",
-        "detail": "render_status=missing; pdf=None; images=0"
-      },
-      {
-        "id": "render_pages_match_slides",
-        "passed": false,
-        "severity": "unmet",
-        "detail": "pdf_pages=None; slides=6"
-      },
-      {
-        "id": "visual_review",
-        "passed": false,
-        "severity": "unmet",
-        "detail": "Visual inspection not recorded; inspect renders/contact_sheet.png or slide images and rerun finalize with --visual-review passed/issues."
-      },
-      {
-        "id": "output_fonts_available",
-        "passed": false,
-        "severity": "warning",
-        "detail": "['Calibri']"
-      },
-      {
-        "id": "pdf_font_embedding",
-        "passed": false,
-        "severity": "warning",
-        "detail": "PDF font embedding could not be fully audited."
-      },
-      {
-        "id": "format_export_consistency",
-        "passed": false,
-        "severity": "warning",
-        "detail": "Rendered PDF page count matches the deck."
-      },
-      {
-        "id": "renders_available",
-        "passed": false,
-        "severity": "unmet",
-        "detail": "render status is missing"
-      }
-    ],
-    "warnings": [
-      {
-        "item": "output_fonts_available",
-        "reason": "['Calibri']"
-      },
-      {
-        "item": "pdf_font_embedding",
-        "reason": "PDF font embedding could not be fully audited."
-      },
-      {
-        "item": "format_export_consistency",
-        "reason": "Rendered PDF page count matches the deck."
-      },
-      {
-        "item": "plan_warning",
-        "reason": "title_slide_language: Title slide remains in the source language while content slides are targeted; consider translating it or adding a target-language subtitle: S01"
-      }
-    ]
+    "text_fit": {
+      "schema_version": "paper2slides-text-fit/v1",
+      "any_risk": false,
+      "slides": [
+        {
+          "slide_number": 1,
+          "risks": [],
+          "off_page": []
+        },
+        {
+          "slide_number": 2,
+          "risks": [],
+          "off_page": []
+        },
+        {
+          "slide_number": 3,
+          "risks": [],
+          "off_page": []
+        },
+        {
+          "slide_number": 4,
+          "risks": [],
+          "off_page": []
+        },
+        {
+          "slide_number": 5,
+          "risks": [],
+          "off_page": []
+        },
+        {
+          "slide_number": 6,
+          "risks": [],
+          "off_page": []
+        }
+      ],
+      "note": "Approximate text-fit estimates based on geometry/font metrics; visual inspection is still required."
+    },
+    "visual_review": {
+      "required": true,
+      "status": "not_recorded",
+      "recorded": false,
+      "note": "The Skill requires visual inspection; automated geometry checks do not replace it."
+    },
+    "evidence_summary": {
+      "n_slides": 6,
+      "n_quotes": 13,
+      "n_quotes_verified": 13,
+      "unsupported_quote_fraction": 0.0,
+      "numbers_checked": 4,
+      "unsupported_numbers": 0,
+      "supported_slides": 5,
+      "partial_slides": 0,
+      "missing_slides": 0,
+      "not_applicable_slides": 1
+    }
   },
   "verification": {
-    "schema_version": "paper2slides-verification/v1",
     "overall": "partial",
-    "status_rule": "complete only when blocking failures == 0 and a real PDF+PNG render and visual review are recorded; advisory warnings do not by themselves lower status",
     "blocking": {
       "count": 6,
       "failed": [
@@ -425,410 +410,22 @@
         {
           "item": "renders",
           "reason": "render status is missing; see render_status.json"
-        },
-        {
-          "item": "renders_available",
-          "reason": "render status is missing"
         }
       ]
     },
     "advisory": {
-      "count": 4,
-      "items": [
-        {
-          "item": "output_fonts_available",
-          "reason": "['Calibri']"
-        },
-        {
-          "item": "pdf_font_embedding",
-          "reason": "PDF font embedding could not be fully audited."
-        },
-        {
-          "item": "format_export_consistency",
-          "reason": "Rendered PDF page count matches the deck."
-        },
-        {
-          "item": "plan_warning",
-          "reason": "title_slide_language: Title slide remains in the source language while content slides are targeted; consider translating it or adding a target-language subtitle: S01"
-        }
-      ]
+      "count": 4
     },
     "six_elements": {
-      "storyline": {
-        "pass": true,
-        "pages": [
-          {
-            "slide_id": "S01",
-            "pass": true
-          },
-          {
-            "slide_id": "S02",
-            "pass": true
-          },
-          {
-            "slide_id": "S03",
-            "pass": true
-          },
-          {
-            "slide_id": "S04",
-            "pass": true
-          },
-          {
-            "slide_id": "S05",
-            "pass": true
-          },
-          {
-            "slide_id": "S06",
-            "pass": true
-          }
-        ]
-      },
-      "structure": {
-        "pass": true,
-        "pages": [
-          {
-            "slide_id": "S01",
-            "pass": true
-          },
-          {
-            "slide_id": "S02",
-            "pass": true
-          },
-          {
-            "slide_id": "S03",
-            "pass": true
-          },
-          {
-            "slide_id": "S04",
-            "pass": true
-          },
-          {
-            "slide_id": "S05",
-            "pass": true
-          },
-          {
-            "slide_id": "S06",
-            "pass": true
-          }
-        ]
-      },
-      "figure": {
-        "pass": true,
-        "pages": [
-          {
-            "slide_id": "S01",
-            "pass": true
-          },
-          {
-            "slide_id": "S02",
-            "pass": true
-          },
-          {
-            "slide_id": "S03",
-            "pass": true
-          },
-          {
-            "slide_id": "S04",
-            "pass": true
-          },
-          {
-            "slide_id": "S05",
-            "pass": true
-          },
-          {
-            "slide_id": "S06",
-            "pass": true
-          }
-        ]
-      },
-      "narration": {
-        "pass": true,
-        "pages": [
-          {
-            "slide_id": "S01",
-            "pass": true
-          },
-          {
-            "slide_id": "S02",
-            "pass": true
-          },
-          {
-            "slide_id": "S03",
-            "pass": true
-          },
-          {
-            "slide_id": "S04",
-            "pass": true
-          },
-          {
-            "slide_id": "S05",
-            "pass": true
-          },
-          {
-            "slide_id": "S06",
-            "pass": true
-          }
-        ]
-      },
-      "template": {
-        "pass": true,
-        "pages": [
-          {
-            "slide_id": "S01",
-            "pass": true
-          },
-          {
-            "slide_id": "S02",
-            "pass": true
-          },
-          {
-            "slide_id": "S03",
-            "pass": true
-          },
-          {
-            "slide_id": "S04",
-            "pass": true
-          },
-          {
-            "slide_id": "S05",
-            "pass": true
-          },
-          {
-            "slide_id": "S06",
-            "pass": true
-          }
-        ]
-      },
-      "render": {
-        "pass": false,
-        "pages": [
-          {
-            "slide_id": "S01",
-            "pass": false
-          },
-          {
-            "slide_id": "S02",
-            "pass": false
-          },
-          {
-            "slide_id": "S03",
-            "pass": false
-          },
-          {
-            "slide_id": "S04",
-            "pass": false
-          },
-          {
-            "slide_id": "S05",
-            "pass": false
-          },
-          {
-            "slide_id": "S06",
-            "pass": false
-          }
-        ]
-      }
+      "storyline": true,
+      "structure": true,
+      "figure": true,
+      "narration": true,
+      "template": true,
+      "render": false
     },
-    "checks": [
-      {
-        "id": "paper_source_available",
-        "passed": true,
-        "severity": "critical",
-        "detail": "inline"
-      },
-      {
-        "id": "paper_text_available",
-        "passed": true,
-        "severity": "unmet",
-        "detail": "text extracted"
-      },
-      {
-        "id": "template_resolved",
-        "passed": false,
-        "severity": "unmet",
-        "detail": "A default template was used because no editable template was resolved."
-      },
-      {
-        "id": "template_preserved",
-        "passed": true,
-        "severity": "unmet",
-        "detail": "True"
-      },
-      {
-        "id": "plan_validation",
-        "passed": true,
-        "severity": "unmet",
-        "detail": "[]"
-      },
-      {
-        "id": "editable_pptx_present",
-        "passed": true,
-        "severity": "critical",
-        "detail": "D:\\dsh work\\_scratch\\p2s-example-v18\\out\\main.pptx"
-      },
-      {
-        "id": "slide_count",
-        "passed": true,
-        "severity": "critical",
-        "detail": "plan=6; output=6"
-      },
-      {
-        "id": "placeholder_leftovers",
-        "passed": true,
-        "severity": "unmet",
-        "detail": "[]"
-      },
-      {
-        "id": "empty_content_placeholders",
-        "passed": true,
-        "severity": "unmet",
-        "detail": "[]"
-      },
-      {
-        "id": "notes_on_content_slides",
-        "passed": true,
-        "severity": "unmet",
-        "detail": "Some content slides have no speaker notes."
-      },
-      {
-        "id": "evidence_quotes_verified",
-        "passed": true,
-        "severity": "unmet",
-        "detail": "[]"
-      },
-      {
-        "id": "numbers_supported_by_paper",
-        "passed": true,
-        "severity": "unmet",
-        "detail": "[]"
-      },
-      {
-        "id": "visual_refs_resolved",
-        "passed": true,
-        "severity": "unmet",
-        "detail": "[]"
-      },
-      {
-        "id": "evidence_coverage",
-        "passed": true,
-        "severity": "unmet",
-        "detail": "slides_without_evidence=[]"
-      },
-      {
-        "id": "evidence_page_anchors",
-        "passed": true,
-        "severity": "unmet",
-        "detail": "content_slides_without_page_anchor=[]"
-      },
-      {
-        "id": "figure_assets_planned",
-        "passed": true,
-        "severity": "unmet",
-        "detail": "A planned figure/table reference is unresolved."
-      },
-      {
-        "id": "render_complete",
-        "passed": false,
-        "severity": "unmet",
-        "detail": "render_status=missing; pdf=None; images=0"
-      },
-      {
-        "id": "render_pages_match_slides",
-        "passed": false,
-        "severity": "unmet",
-        "detail": "pdf_pages=None; slides=6"
-      },
-      {
-        "id": "template_footer_preserved",
-        "passed": true,
-        "severity": "warning",
-        "detail": "Missing base footer texts: "
-      },
-      {
-        "id": "visual_review",
-        "passed": false,
-        "severity": "unmet",
-        "detail": "Visual inspection not recorded; inspect renders/contact_sheet.png or slide images and rerun finalize with --visual-review passed/issues."
-      },
-      {
-        "id": "text_fit",
-        "passed": true,
-        "severity": "warning",
-        "detail": "No approximate text-fit risk detected."
-      },
-      {
-        "id": "output_fonts_available",
-        "passed": false,
-        "severity": "warning",
-        "detail": "['Calibri']"
-      },
-      {
-        "id": "pdf_font_embedding",
-        "passed": false,
-        "severity": "warning",
-        "detail": "PDF font embedding could not be fully audited."
-      },
-      {
-        "id": "title_body_not_duplicated",
-        "passed": true,
-        "severity": "warning",
-        "detail": "[]"
-      },
-      {
-        "id": "version_history",
-        "passed": true,
-        "severity": "warning",
-        "detail": "1 version snapshot(s); current=v001"
-      },
-      {
-        "id": "page_diff",
-        "passed": true,
-        "severity": "warning",
-        "detail": "{\"pages_before\": 0, \"pages_after\": 6, \"pages_added\": 6, \"pages_removed\": 0, \"pages_changed\": 0, \"pages_unchanged\": 0, \"fields_changed\": {}}"
-      },
-      {
-        "id": "format_master_inheritance",
-        "passed": true,
-        "severity": "warning",
-        "detail": "Target template master/layout family and placeholder inheritance."
-      },
-      {
-        "id": "format_page_numbers",
-        "passed": true,
-        "severity": "warning",
-        "detail": "Page numbers on all content slides."
-      },
-      {
-        "id": "format_image_aspect",
-        "passed": true,
-        "severity": "warning",
-        "detail": "Placed images preserve source aspect ratio without crop/stretch."
-      },
-      {
-        "id": "format_style_hierarchy",
-        "passed": true,
-        "severity": "warning",
-        "detail": "Title style is larger than body style."
-      },
-      {
-        "id": "format_title_consistency",
-        "passed": true,
-        "severity": "warning",
-        "detail": "Content slides share the same title baseline across layouts."
-      },
-      {
-        "id": "format_export_consistency",
-        "passed": false,
-        "severity": "warning",
-        "detail": "Rendered PDF page count matches the deck."
-      },
-      {
-        "id": "renders_available",
-        "passed": false,
-        "severity": "unmet",
-        "detail": "render status is missing"
-      }
-    ]
+    "check_count": 33,
+    "status_rule": "complete only when blocking failures == 0 and a real PDF+PNG render and visual review are recorded; advisory warnings do not by themselves lower status"
   },
   "page_audit": [
     {
@@ -1083,9 +680,9 @@
   },
   "template_audit": {
     "mode": "template_layouts",
-    "template_path": "D:\\dsh work\\_scratch\\p2s-example-v18\\work\\default_template.pptx",
+    "template_path": "D:\\dsh work\\_scratch\\p2s-example-v19\\work\\default_template.pptx",
     "starting_deck_path": null,
-    "base_path": "D:\\dsh work\\_scratch\\p2s-example-v18\\work\\default_template.pptx",
+    "base_path": "D:\\dsh work\\_scratch\\p2s-example-v19\\work\\default_template.pptx",
     "base_slide_count": 0,
     "default_template_used": true,
     "template_preserved": true,
@@ -1099,12 +696,12 @@
     ]
   },
   "renders": {
-    "status": "missing",
+    "status": null,
     "pdf": null,
     "page_count": null,
-    "image_count": 0,
+    "image_count": null,
     "contact_sheet": null,
-    "slide_images": []
+    "slide_images": null
   },
   "gain_report": {
     "kind": "heuristic_paper_draft",
@@ -1158,45 +755,5 @@
     "note": "The platform still runs its own no-Skill vs Skill comparison on hidden cases; this report does not claim an official baseline, score, or win."
   },
   "call": "prepare -> validate -> build -> finalize (no renderer available in this text-only example)",
-  "files_present": [
-    "build_audit.json",
-    "build_log.json",
-    "change_log.json",
-    "diff.md",
-    "environment.json",
-    "evidence_map.json",
-    "export_record.json",
-    "font_record.json",
-    "format_audit.json",
-    "gain_report.json",
-    "input_manifest.json",
-    "main.pptx",
-    "page_audit.json",
-    "page_diff.json",
-    "page_gold_standard.json",
-    "page_level_evidence.json",
-    "paper_evidence.md",
-    "plan_validation.json",
-    "qa.json",
-    "render_status.json",
-    "report.md",
-    "reproduce.md",
-    "reproducibility.json",
-    "requirements.json",
-    "run_log.json",
-    "slide_plan.json",
-    "source_inventory.json",
-    "speaker_notes.md",
-    "template_audit.json",
-    "verification.json",
-    "version_history.json",
-    "versions/diff.md",
-    "versions/index.json",
-    "versions/latest_diff.json",
-    "versions/v001/build_audit.json",
-    "versions/v001/diff.md",
-    "versions/v001/main.pptx",
-    "versions/v001/page_diff.json",
-    "versions/v001/slide_plan.json"
-  ]
+  "files_present": []
 }

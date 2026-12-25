@@ -111,8 +111,8 @@ $D finalize --case /input/case.json --work /app/work --out /app/output \
 ## 好效果
 
 以下都是本机实际运行的合成/公开论文验证，**不是组织方 3 个固定案例的逐案结果**。
-组织方固定输入未下载到本机；官方只返回总分，已提交两版（61.33 与 63/100），
-没有逐案例细节。本包不宣称达到 90 分，也不伪造白板或分数。
+组织方固定输入未下载到本机；官方只返回总分，历史已提交版本为 61.33、63 与
+66.33/100，没有逐案例细节。本包不宣称达到 90 分，也不伪造白板或分数。
 
 ### 1. 端到端真实渲染
 
@@ -220,11 +220,25 @@ $D finalize --case /input/case.json --work /app/work --out /app/output \
   `provenance=external_provided`（本地 soffice 为 `local_office_renderer`）；
 - 这是模拟 Agent + 公开 fixture，不是组织方固定案例、不是官方 Agent 分数。
 
-### 9. 已知限制（如实）
+### 9. v1.9 result.json 精简
+
+- 在保持契约字段与页级证据、slides、verification/page_audit/requirements、
+  render/version 摘要的前提下，把公开 fixture 的 `result.json` 从约 176 KB
+  压到约 56 KB；完整的 page_diff、run_log、逐 check 细节和完整渲染审计放在
+  `result_full.json`；
+- 另把 `output_contract.artifacts` 指定路径与外部 office/PDF 渲染的来源记录
+  纳入 v1.8/v1.9；这解决模拟 Agent 暴露的假输入错误与渲染来源缺失；
+- 第二次模拟时不再额外提示“必须作者化”，Agent 仍按 SKILL 从零写了 8 页
+  （26 条逐字证据、原生图表、3 张供应图），经真实 PDF/PNG 后 complete；
+  SKILL 本体的阻断项为 0，模板/字体/外部 renderer 限制均已如实记录；
+- 官方总分历史为 61.33、63 与 66.33（v1.6）；v1.8/v1.9 等待平台再评分，
+  本版不宣称 90。
+
+### 10. 已知限制（如实）
 
 - 组织方 3 个固定案例始终未下载到本机（Bohr/平台数据下载被本地 Application Control
-  阻断），因此没有逐案例结果；官方总分已有两次提交：v1.3 attempt 180295 为
-  **63/100**，更早为 61.33。v1.6 尚未官方评分，不宣称达到 90；
+  阻断），因此没有逐案例结果；官方总分历史为 61.33、63（v1.3）与 **66.33/100**
+  （v1.6）；v1.8/v1.9 尚未最终评分，不宣称达到 90；
 - 本地没有 LibreOffice/soffice 可执行文件；上面的真实导出使用运行时 DSH office
   renderer 完成，逐页 PNG 由同一真实 PDF 渲染。若评测运行时没有可用 renderer，
   Skill 会诚实返回 partial；

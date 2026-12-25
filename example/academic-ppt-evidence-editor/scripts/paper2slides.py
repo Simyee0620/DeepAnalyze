@@ -66,7 +66,7 @@ except Exception as exc:  # pragma: no cover
 
 
 SKILL_NAME = "academic-ppt-evidence-editor"
-SKILL_VERSION = "1.8.0"
+SKILL_VERSION = "1.9.0"
 TZ = timezone(timedelta(hours=8))
 
 TEXT_SUFFIXES = {".pdf", ".docx", ".md", ".txt", ".tex"}
@@ -6256,12 +6256,9 @@ def _compact_result(result: Mapping, case: Mapping) -> dict:
     fixed = (
         "schema_version", "case_id", "title", "generated_at", "skill",
         "output_contract", "contract_bindings", "contract_source",
-        "presentation", "editable_presentation", "paper", "sources",
-        "slides", "page_evidence", "page_level_evidence", "page_gold_standard",
-        "speaker_notes", "renders", "version_history", "versions", "page_diff",
-        "change_log", "run_log", "rollback_history", "limitations",
-        "uncertainties", "warnings", "reproducibility", "report",
-        "paper_evidence", "files", "input_manifest", "environment",
+        "presentation", "editable_presentation", "paper",
+        "slides", "page_evidence", "speaker_notes",
+        "renders_and_version", "limitations", "uncertainties", "warnings",
         "baseline_comparison", "result_full", "verification", "page_audit",
         "requirements", "source_inventory", "font_record", "export_record",
     )
@@ -6292,8 +6289,7 @@ def _compact_result(result: Mapping, case: Mapping) -> dict:
     if isinstance(f, Mapping):
         out["format_audit"] = {
             k: f.get(k) for k in (
-                "schema_version", "template", "style_policy", "batch_consistency",
-                "export", "checks", "note",
+                "schema_version", "export", "checks",
             ) if k in f
         }
         out["format_audit"]["image_count"] = len(f.get("images") or [])
@@ -6304,25 +6300,36 @@ def _compact_result(result: Mapping, case: Mapping) -> dict:
     if isinstance(q, Mapping):
         out["qa"] = {
             k: q.get(k) for k in (
-                "schema_version", "passed", "status_overall", "critical", "unmet",
-                "warnings", "text_fit", "visual_review", "evidence_summary",
-                "unknowns",
+                "schema_version", "passed", "status_overall", "text_fit",
+                "visual_review", "evidence_summary", "unknowns",
             ) if k in q
         }
         if isinstance(q.get("checks"), list):
             out["qa"]["check_count"] = len(q["checks"])
-            out["qa"]["failed_checks"] = [
-                c for c in q["checks"] if isinstance(c, Mapping) and not c.get("passed")
-            ]
+    v = full.get("verification")
+    if isinstance(v, Mapping):
+        blocking = v.get("blocking") if isinstance(v.get("blocking"), Mapping) else {}
+        advisory = v.get("advisory") if isinstance(v.get("advisory"), Mapping) else {}
+        six = v.get("six_elements") if isinstance(v.get("six_elements"), Mapping) else {}
+        out["verification"] = {
+            "overall": v.get("overall"),
+            "blocking": {"count": blocking.get("count", 0),
+                         "failed": (blocking.get("failed") or [])[:5]},
+            "advisory": {"count": advisory.get("count", 0)},
+            "six_elements": {k: (x.get("pass") if isinstance(x, Mapping) else bool(x))
+                             for k, x in six.items()},
+            "check_count": len(v.get("checks") or []),
+            "status_rule": v.get("status_rule"),
+        }
     rv = full.get("renders_and_version")
     if isinstance(rv, Mapping):
         out["renders_and_version"] = {
             k: rv.get(k) for k in (
-                "renders", "version", "version_history", "versions", "page_diff",
-                "format_audit", "rollback_history", "run_log", "change_log",
-                "reproducibility",
+                "renders", "version", "version_history",
             ) if k in rv
         }
+        if isinstance(rv.get("page_diff"), Mapping) and rv["page_diff"].get("summary"):
+            out["renders_and_version"]["page_diff_summary"] = rv["page_diff"].get("summary")
     # Ensure the original contract fields survive the compact projection.
     if isinstance(contract, Mapping):
         for key in contract:
@@ -8269,6 +8276,34 @@ def main(argv: Sequence[str] | None = None) -> int:
     try:
         return int(args.func(args))
     except Exception as exc:
+        # Fail-safe: an unexpected build/finalize/run exception must not leave
+        # the evaluator with no result at all. If no result exists yet, write a
+        # legal, honest failed result so the failure is reviewable.
+        try:
+            if getattr(args, "command", "") in ("build", "finalize", "run"):
+                out_dir = Path(str(getattr(args, "out", "/app/output")))
+                if not (out_dir / "result.json").is_file():
+                    case_data = read_json(Path(str(getattr(args, "case", "/input/case.json"))), {}) or {}
+                    contract = _deep_find_contract(case_data) if isinstance(case_data, Mapping) else {}
+                    failure = {
+                        "schema_version": "paper2slides-result/v1",
+                        "case_id": case_data.get("case_id") if isinstance(case_data, Mapping) else None,
+                        "generated_at": now_iso(),
+                        "skill": {"name": SKILL_NAME, "version": SKILL_VERSION},
+                        "status": "failed",
+                        "status_detail": {"overall": "failed",
+                                          "error": f"{type(exc).__name__}: {exc}"},
+                        "error": f"{type(exc).__name__}: {exc}",
+                        "output_contract": contract or {},
+                        "limitations": ["Unhandled exception; see error and run logs."],
+                        "uncertainties": ["No complete delivery could be produced."],
+                        "result_full": None,
+                    }
+                    failure = _bind_contract(case_data if isinstance(case_data, Mapping) else {}, failure)
+                    failure["status"] = "failed"
+                    write_json(out_dir / "result.json", failure)
+        except Exception:
+            pass
         print(json.dumps({"ok": False, "error": f"{type(exc).__name__}: {exc}",
                           "traceback": traceback.format_exc()}, ensure_ascii=False, indent=1))
         return 1

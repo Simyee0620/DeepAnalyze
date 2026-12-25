@@ -152,6 +152,12 @@ Main deliverables under `/app/output`:
   `requirements.json`, `source_inventory.json`, `font_record.json`,
   `export_record.json`.
 
+`result.json` is deliberately lean (roughly 50–80 KB on the synthetic 8–9 page
+case): full `page_diff`, run logs, per-check details and the complete render
+audit remain in `result_full.json`. The lean file retains the contract fields,
+slides, page evidence, verification/page audit, render/version summary and all
+limitations.
+
 When `output_contract` names concrete artifact paths, finalize mirrors the real
 files there (for example `deck.pptx`, `render/deck.pdf`, `render/slide-1.png`,
 `evidence.json`, `work/diff.json`, `work/edit_report.json`) and exposes an
