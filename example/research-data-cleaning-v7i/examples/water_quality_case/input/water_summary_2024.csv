@@ -1,0 +1,7 @@
+# River Basin Aggregate Transcription 2024 (Anonymized Demo)
+sample_id;site_code;collected_date;conc;unit;revision
+001;SITE-A;2024/03/15;1.20×10⁻³;mg/L;final
+001;SITE-A;2024/03/15;1.50;µg/L;draft
+002;SITE-B;15-Mar-2024;< 0.50;µg/L;final
+003;SITE-C;03/04/2024;0;µg/L;final
+004;SITE-D;2024-03-18;12.4 ± 0.8;µg/L;final

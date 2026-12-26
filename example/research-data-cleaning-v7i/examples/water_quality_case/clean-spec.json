@@ -1,0 +1,47 @@
+{
+  "input": "./input",
+  "sources": [
+    {
+      "path": "water_summary_2024.csv",
+      "encoding": "utf-8",
+      "sep": ";",
+      "skip": 1
+    }
+  ],
+  "key": ["sample_id"],
+  "keep": ["sample_id", "site_code"],
+  "dedupe": {
+    "by": "revision",
+    "priority": ["final", "draft"],
+    "rule": "D1"
+  },
+  "fields": {
+    "collected_date": {
+      "source": "collected_date",
+      "rule_id": "T1",
+      "basis": "ISO date normalization",
+      "field_type": "date"
+    },
+    "conc": {
+      "source": "conc",
+      "rule_id": "U1",
+      "basis": "Table 2 unit dict",
+      "unit_column": "unit",
+      "units": {"mg/L": "1000", "µg/L": "1"},
+      "target_unit": "µg/L",
+      "digits": 2,
+      "low": "0",
+      "high": "15",
+      "zero": "zero",
+      "marks": {"ND": "nd", "0": "nd"}
+    }
+  },
+  "layout": "wide",
+  "output_contract": {
+    "cleaned_table": "cleaned.csv",
+    "change_log": "change-log.csv",
+    "record_map": "record-map.csv",
+    "quality_report": "quality-report.json",
+    "reproduce": "reproduce_clean.py"
+  }
+}
