@@ -1,7 +1,7 @@
 # 科研数据可视化 Skill 提交说明
 
 - **作品名称**：`research-data-visualization`
-- **版本**：`1.1.0`
+- **版本**：`1.2.0`
 - **Skill 入口**：`SKILL.md`
 - **运行入口**：`scripts/pipeline.py`
 - **适用平台**：Agentic Science Playground / DeepSeek Harness（也适用于任何能执行 Python 的 Agent 环境）
@@ -79,6 +79,8 @@ python3 -B /skills/weekly-skill/scripts/validate.py \
 
 表中 `complete` 指详细状态 `status_detail.overall`；当前公开顶层 `status` 对应为 `success`。
 
+当前工作版本的平台历史：v1.0.0（无 GitHub 链接）官方 **71.33**；v1.1.0（加 GitHub、当前 materials/契约接口）attempt `182352` 官方 **76.6667**。v1.2.0 尚未提交；它把主结果压缩到约 13–20 KB，并把完整审计移入 `result_full.json`，同时补上异常源行定位与 `source_line` 清洗表。
+
 本地回归均使用公开 UCI 数据快照作**接口/健壮性测试**，未把这些数据或运行结果放入提交包：
 
 | 测试形态 | 图件结果 | 关键验证 |
@@ -103,6 +105,8 @@ python3 -B /skills/weekly-skill/scripts/validate.py \
 - **独立复核**：每图从保存的行级数据独立重算均值/SD/中位数/四分位/Pearson r/OLS 斜率/直方图计数/计数表并比对；不是只写“已检查”。
 - **全链复现**：从原始快照重跑整条链并比较哈希；所有本地测试均通过该检查。
 - **契约完整性**：保留 `case_id` 与全部原 `output_contract` 字段；`validate.py` 还可核对文件存在性、QA、manifest 哈希与状态一致性。
+- **result-first 精简**：当前接口主结果约 13–20 KB，完整审计另存 `result_full.json`；字段值、图件路径、异常源行定位与状态仍在主结果可查。
+- **异常定位**：缺失/非法值、重复行和越界值带 `file:line`（CSV）或表行号（SQLite）证据；`data_table_clean.csv` 首列提供 `source_line`。
 
 **本地运行时间（开发机，包含复跑）**：约 4–10 秒/案例（24–1030 行、1–6 张图、三种导出格式 + 第二次全链）。这使评测在 900 秒预算内留有充足余量。
 

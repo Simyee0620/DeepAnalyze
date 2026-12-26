@@ -117,7 +117,8 @@ All paths are relative to the output directory (`/app/output` by default in the 
 
 | Path | Contents |
 |---|---|
-| `result.json` | Contract-bound structured result: original `case_id` and `output_contract` fields, figure entries, per-figure stats, data-to-visual map, evidence map, status, anomalies, uncertainties, audit and reproducibility. |
+| `result.json` | Lean, result-first document: `case_id`, current/top contract values, compact figure summaries, status, exceptions with source locators, artifacts, sources, run state and reproducibility. |
+| `result_full.json` | Complete audit detail: full evidence map, per-figure lineage/QA, output manifest and every duplicate/contract field. Use this when a reviewer needs row-level proof. |
 | `figure_caption.md`, `data_summary.csv`, `data_table_clean.csv`, `quality_checks.json`, `plot_script.py`, `change_records.json`, `reproduce.sh` | Current-interface artifacts generated from the same run; contract fields that name them receive real relative paths. |
 | `report.md` | Human-readable narrative: task, figures, captions, quality, evidence, limitations, work-order assumptions. |
 | `captions.md` / `captions.json` | Standalone captions independent of the main text. |
@@ -172,6 +173,7 @@ All paths are relative to the output directory (`/app/output` by default in the 
    - Current-interface fields are populated with real values: `figure`/`figure_vector` (relative PNG/PDF paths), `plotting_code` (`plot_script.py`), `caption` (`figure_caption.md`), `data_summary`, `clean_table`, `quality_checks`, `chart_selection_rationale` (chart type/reason/rejections), `exceptions`, and `status`.
    - `status` is the current public string `success | partial | refused`; the old detailed object remains under `status_detail` (`complete`, `partial`, `empty`, `input_error` plus unmet items). Unmet items, unsupported formats, missing data and failures also go into `anomalies` and `uncertainties`.
    - `output_contract` contains the resolved field values; the unchanged requirement text is retained in `contract_requirements` and per-field mappings in `contract_bindings`.
+   - `result.json` is deliberately lean (about 13–20 KB for a current-interface case, versus up to ~250 KB for full multi-figure audit output). The full evidence map, per-figure QA and manifest are retained in `result_full.json`; current-interface top-level contract values and exceptions with source locators stay in the lean file.
 
 ## Agent workflow after the run
 
@@ -208,7 +210,7 @@ It demonstrates a treatment comparison (mean bar + SD + raw points) and a shoot-
 
 ## Maintainer notes
 
-- Version: `1.1.0`. Current-interface additions: material-role resolution, SQL dump support, value-shaped contract fields, status/status_detail separation, stable numeric classification across CSV snapshots, deterministic `run.log` exclusion, and a materials-interface example.
+- Version: `1.2.0`. Current-interface additions: material-role resolution, SQL dump support, value-shaped contract fields, status/status_detail separation, stable numeric classification across CSV snapshots, deterministic `run.log` exclusion, a materials-interface example, lean `result.json` plus `result_full.json`, source-line exception evidence, and a current-interface `clean_table` alias.
 - The Skill is intentionally data-independent: it contains no UCI Concrete/Iris/Wine observations, no precomputed answers and no hidden-case scores. All figures and statistics must be regenerated from the case at runtime.
 - Additions should preserve: no-imputation / no-silent-outlier-removal, dynamic output-contract binding, the three core export formats, numeric verification, and the second full-chain reproducibility run.
 - `suggest_workorder.py` is deterministic; if you change its keyword routing, update `workorder_assumptions` and the regression test documentation.

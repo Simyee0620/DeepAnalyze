@@ -45,6 +45,12 @@ def validate(case_path: Path, result_path: Path, allow_partial: bool = False) ->
     except Exception as exc:
         return {"passed": False, "errors": [f"result.json cannot be parsed: {exc}"], "checks": [], "warnings": []}
     out = result_path.parent
+    full = {}
+    if (out / "result_full.json").is_file():
+        try:
+            full = json.loads((out / "result_full.json").read_text(encoding="utf-8"))
+        except Exception:
+            full = {}
     contract = core.output_contract_of(case)
 
     def check(name: str, ok: bool, detail: str | None = None, severity: str = "error"):
@@ -67,7 +73,7 @@ def validate(case_path: Path, result_path: Path, allow_partial: bool = False) ->
         placeholders = {k: _placeholder_hit(result.get(k)) for k in contract}
         hit = {k: v for k, v in placeholders.items() if v}
         check("output_contract_no_placeholders", not hit, f"placeholder markers in {hit}")
-    figures = result.get("figures") or {}
+    figures = result.get("figures") or full.get("figures") or {}
     fig_list = figures.get("figures") or []
     check("figures_list", isinstance(fig_list, list), "figures.figures is not a list")
     n_requested = int(figures.get("n_requested") or 0)
@@ -97,7 +103,7 @@ def validate(case_path: Path, result_path: Path, allow_partial: bool = False) ->
         check(f"figure_{fid}_map", bool(e.get("data_to_visual_map")), "data_to_visual_map missing")
         check(f"figure_{fid}_status", e.get("status") in ("delivered", "partial"), f"unexpected status {e.get('status')}")
     # Reproducibility and status.
-    repro = result.get("reproducibility") or {}
+    repro = result.get("reproducibility") or full.get("reproducibility") or {}
     if n_requested == 0:
         check("no_figures", True, "no figure requested; empty output may be legitimate", "warning")
     check("reproducibility_present", "performed" in repro, "reproducibility block missing", "warning")
@@ -114,12 +120,12 @@ def validate(case_path: Path, result_path: Path, allow_partial: bool = False) ->
     check("status_unmet_consistent", (overall != "complete") or not status.get("unmet"),
           "status is complete but unmet items exist")
     # Evidence and source files.
-    ev = result.get("evidence_map") or {}
+    ev = result.get("evidence_map") or full.get("evidence_map") or {}
     check("evidence_map_nonempty", bool(ev), "evidence_map is empty")
     for rel in ("source/source_data.csv", "cleaned_data.csv", "data_quality.json", "report.md", "captions.md"):
         check(f"artifact_{rel}", (out / rel).is_file(), f"missing {rel}")
     # Output manifest hash verification.
-    manifest = result.get("output_manifest") or {}
+    manifest = result.get("output_manifest") or full.get("output_manifest") or {}
     if manifest:
         bad = []
         for rel, meta in manifest.items():
@@ -136,7 +142,9 @@ def validate(case_path: Path, result_path: Path, allow_partial: bool = False) ->
         check("output_manifest_present", False, "output_manifest missing; can only verify file presence", "warning")
     # Figures map consistency.
     if fig_list:
-        check("data_to_visual_map_nonempty", bool(result.get("data_to_visual_map")), "data_to_visual_map is empty")
+        check("data_to_visual_map_nonempty",
+              bool(result.get("data_to_visual_map") or full.get("data_to_visual_map")),
+              "data_to_visual_map is empty")
     passed = len(errors) == 0
     return {"passed": passed, "errors": errors, "warnings": warnings, "checks": checks,
             "summary": {"case_id": expected_id, "status": overall, "figures_requested": n_requested,

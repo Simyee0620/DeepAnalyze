@@ -1,5 +1,11 @@
 # Output schema and contract binding
 
+`result.json` is the lean, result-first document. Current-interface cases use a top-level
+shape close to the public interface (`case_id`, `status`, `output_contract`, `artifacts`,
+`analysis`, `exceptions`, `uncertainty`, `change_records`, `run_state`, `sources`) plus
+`result_full.json` for the complete audit. Legacy/custom cases retain the richer legacy
+sections in the full result; the lean file still carries every requested contract field.
+
 ## Top-level `result.json`
 
 Always present:
@@ -33,6 +39,7 @@ Always present:
   paths. It never fabricates baseline scores (`baseline_score_fabricated: false`).
 - `output_contract` — resolved field values (artifact paths/text/lists) in the current interface.
 - `contract_requirements` — original contract requirement text.
+- `result_full` — relative path to the complete audit JSON (`result_full.json`).
 - `contract_bindings` — per original contract field: chosen section and status.
 
 Then, for every original `output_contract` key, a top-level value is written:

@@ -5,7 +5,7 @@ publication-ready, traceable figures with statistics, captions, lineage, QA and 
 dynamic `output_contract` result.
 
 - **Public repository:** <https://github.com/Simyee0620/DeepAnalyze/tree/main/example/research-data-visualization>
-- **Version:** 1.1.0
+- **Version:** 1.2.0
 
 This directory is a submission for the Agentic Science Playground challenge
 **科研数据可视化** (`challenge-9562cc8d`). It contains no prepared answers, no fixed-case
@@ -95,12 +95,15 @@ examples/materials_example/        Synthetic example for the current `materials`
   minimum 6 pt; CJK font discovery; constrained layout; log-scale eligibility checks.
 - **Reproducibility**: raw snapshot, code, rules, versions, commands, per-file hashes, and a
   second full-chain run from the snapshot. A mismatch marks the result partial.
+- **Lean result**: `result.json` is a result-first, compact document (current-interface cases ~13–20 KB); the full evidence map, per-figure QA, output manifest and complete audit live in `result_full.json`.
 - **Contract**: `case_id` and every original `output_contract` key are present at top level;
   current-interface fields receive real artifact paths/values (`figure`, `figure_vector`,
   `plotting_code`, `caption`, `data_summary`, `clean_table`, `quality_checks`,
   `chart_selection_rationale`, `exceptions`, `status`). `status` is
   `success|partial|refused`; the detailed object is `status_detail`. Requirements remain in
   `contract_requirements`, and unknown keys stay visible in `contract_bindings`.
+- Exceptions carry source locators (`file:line` for tabular text inputs; table/row for SQLite)
+  and the current-interface clean table uses a `source_line` column.
 - **Honesty**: errors/limitations produce partial/input_error results; no EMF is faked, no
   significance stars are auto-generated, no baseline score is invented.
 

@@ -5,7 +5,7 @@
   "title": null,
   "skill": {
     "name": "research-data-visualization",
-    "version": "1.1.0"
+    "version": "1.2.0"
   },
   "status": "success",
   "status_detail": {
@@ -26,39 +26,20 @@
       "figures": [
         {
           "figure_id": "F1",
-          "file_prefix": "figure_1",
           "status": "delivered",
           "purpose": "comparison",
-          "requested_chart_hint": "bar",
           "chart_type": "bar_with_error_points",
           "chart_reason": "group comparison with bar length from zero, explicit error bar and raw observations overlaid",
-          "assumptions": [
-            "Raw observations are overlaid on mean bars so the bar is not mistaken for the full distribution."
-          ],
           "rejected_alternatives": [
             "A pie chart encodes unordered categories as angles and hides sample size and uncertainty.",
             "A line plot would imply an order that categorical groups do not have."
           ],
-          "venue": {
-            "name": "单栏示例 / example single column",
-            "width_mm": 89.0,
-            "height_mm": 62.0,
-            "dpi": 600,
-            "min_font_pt": 6.0
-          },
-          "style": {
-            "font": {
-              "family": "Microsoft YaHei",
-              "path": "C:\\Windows\\Fonts\\msyh.ttc",
-              "cjk": true,
-              "ready": true,
-              "warnings": []
-            },
-            "palette": "Okabe-Ito colour-blind-safe + marker/line style redundancy",
-            "minimum_font_pt": 6.0
-          },
-          "format_gaps": [],
-          "layout_adjustments": [],
+          "assumptions": [
+            "Raw observations are overlaid on mean bars so the bar is not mistaken for the full distribution."
+          ],
+          "n_input": 24,
+          "n_used": 23,
+          "n_excluded": 1,
           "files": {
             "pdf": "figure_1.pdf",
             "png": "figure_1.png",
@@ -69,168 +50,12 @@
             "spec": "figure_1_spec.json",
             "lineage": "figure_1_lineage.json"
           },
-          "n_input": 24,
-          "n_used": 23,
-          "n_excluded": 1,
-          "labels": {
-            "x": "处理",
-            "y": "果实质量 (g)",
-            "title": "三组处理的果实质量比较"
+          "format_gaps": [],
+          "qa": {
+            "passed": true
           },
-          "analysis": {
-            "figure_id": "F1",
-            "chart_type": "bar_with_error_points",
-            "requested_chart_type": "bar",
-            "x": "treatment",
-            "y": "fruit_mass_g",
-            "x_label": "处理",
-            "y_label": "果实质量 (g)",
-            "n_input": 24,
-            "n_used": 23,
-            "n_excluded": 1,
-            "error_type": "sd",
-            "series": [
-              {
-                "category": "Control",
-                "n": 7,
-                "mean": 37.75571428571429,
-                "sd": 2.3612980691620815,
-                "se": 0.8924867803285519,
-                "ci95": 2.1838364797761587,
-                "ci95_lower": 35.57187780593813,
-                "ci95_upper": 39.93955076549045,
-                "median": 37.37,
-                "q1": 35.89,
-                "q3": 39.474999999999994,
-                "error": 2.3612980691620815,
-                "error_type": "sd"
-              },
-              {
-                "category": "Low dose",
-                "n": 8,
-                "mean": 48.555,
-                "sd": 2.725053079430617,
-                "se": 0.9634517557793364,
-                "ci95": 2.278201386955467,
-                "ci95_lower": 46.276798613044534,
-                "ci95_upper": 50.833201386955466,
-                "median": 48.205,
-                "q1": 46.0725,
-                "q3": 50.5375,
-                "error": 2.725053079430617,
-                "error_type": "sd"
-              },
-              {
-                "category": "High dose",
-                "n": 8,
-                "mean": 58.27,
-                "sd": 1.3833809515613757,
-                "se": 0.48909902590667376,
-                "ci95": 1.1565354180893281,
-                "ci95_lower": 57.11346458191068,
-                "ci95_upper": 59.42653541808933,
-                "median": 57.685,
-                "q1": 57.2625,
-                "q3": 59.72,
-                "error": 1.3833809515613757,
-                "error_type": "sd"
-              }
-            ],
-            "overall_test": {
-              "groups": [
-                "Control",
-                "Low dose",
-                "High dose"
-              ],
-              "n_groups": 3,
-              "method": "One-way ANOVA",
-              "statistic": 158.97947287080606,
-              "df_num": 2,
-              "df_den": 20,
-              "p_value": 5.268178601671116e-13,
-              "effect_size": 0.9408212143752778,
-              "effect_size_type": "eta squared",
-              "assumptions": {
-                "shapiro_normal_each_group": true,
-                "levene_equal_variance": true,
-                "alpha": 0.05
-              },
-              "notes": [
-                "Assumption checks: Shapiro-Wilk per group and Levene equal-variance test; a non-significant check is not proof of the assumption."
-              ]
-            },
-            "pairwise_tests": [
-              {
-                "group_a": "Control",
-                "group_b": "Low dose",
-                "n_a": 7,
-                "n_b": 8,
-                "method": "Welch two-sample t-test",
-                "statistic": -8.222979214086381,
-                "p_value": 1.6528586498309377e-06,
-                "p_adj_bh": 2.4792879747464066e-06
-              },
-              {
-                "group_a": "Control",
-                "group_b": "High dose",
-                "n_a": 7,
-                "n_b": 8,
-                "method": "Welch two-sample t-test",
-                "statistic": -20.157135811634134,
-                "p_value": 4.597939621085245e-09,
-                "p_adj_bh": 1.3793818863255735e-08
-              },
-              {
-                "group_a": "Low dose",
-                "group_b": "High dose",
-                "n_a": 8,
-                "n_b": 8,
-                "method": "Welch two-sample t-test",
-                "statistic": -8.991296753930788,
-                "p_value": 3.20156150752102e-06,
-                "p_adj_bh": 3.20156150752102e-06
-              }
-            ],
-            "significance_rendered": null,
-            "yscale": {
-              "requested_log": false,
-              "applied": false,
-              "note": "kept linear"
-            },
-            "method_note": "Points: raw observations; bars: group means; error bars: explicit ±SD/±SE/95% CI or none; n=1 uncertainty is undefined.",
-            "numeric_verification": {
-              "passed": true,
-              "checks": [
-                {
-                  "category": "Control",
-                  "n_from_plot": 7,
-                  "mean_plot": 37.75571428571429,
-                  "mean_recomputed": 37.75571428571429,
-                  "sd_plot": 2.3612980691620815,
-                  "sd_recomputed": 2.3612980691620815,
-                  "match": true
-                },
-                {
-                  "category": "Low dose",
-                  "n_from_plot": 8,
-                  "mean_plot": 48.555,
-                  "mean_recomputed": 48.555,
-                  "sd_plot": 2.725053079430617,
-                  "sd_recomputed": 2.725053079430617,
-                  "match": true
-                },
-                {
-                  "category": "High dose",
-                  "n_from_plot": 8,
-                  "mean_plot": 58.27,
-                  "mean_recomputed": 58.27,
-                  "sd_plot": 1.3833809515613757,
-                  "sd_recomputed": 1.3833809515613757,
-                  "match": true
-                }
-              ],
-              "method": "Independent recomputation from the figure's row-level CSV using NumPy."
-            }
+          "verification": {
+            "passed": true
           },
           "caption": {
             "figure_id": "F1",
@@ -240,52 +65,6 @@
             "standalone_text": "图 F1（bar_with_error_points）。 标题：三组处理的果实质量比较。 分析样本：23/24 行；1 行因本图必需字段缺失/无效/声明哨兵而未进入该图计算（未插补）。 柱高为组均值，柱从 0 起；误差线为 ±1 SD；黑点为原始观测；n=1 时误差线未定义，未以 0 代替。 数据未裁剪类别；类别未按均值排序（保留数据字典的允许值顺序或数值/出现顺序）。 Control（n=7，均值=37.76，SD=2.361，中位数=37.37）；Low dose（n=8，均值=48.55，SD=2.725，中位数=48.2）；High dose（n=8，均值=58.27，SD=1.383，中位数=57.69） 整体检验：One-way ANOVA，统计量=159，df=2,20，p=5.27e-13，eta squared=0.941（α=0.05；未将p值转化为星号） 两两比较（Benjamini–Hochberg FDR 校正；仅列出校正 p 值最小的前几项）：Control–High dose：Welch two-sample t-test，p_BH=1.38e-08；Control–Low dose：Welch two-sample t-test，p_BH=2.48e-06；Low dose–High dose：Welch two-sample t-test，p_BH=3.20e-06 数据源：SYNTHETIC greenhouse example (not a fixed case)。 颜色仅辅助区分类别，并同时使用 x 轴位置；灰度打印或色觉障碍读者仍可从位置与标签读取。 限制：观察性数据中的相关/拟合/组间差异不代表因果关系；未插补、未自动剔除离群值，未在观测范围之外外推。",
             "notes": []
           },
-          "qa": {
-            "formats": {
-              "pdf": {
-                "present": true,
-                "bytes": 34668,
-                "sha256": "2ee3257af5e78faac63a140ccda7cd1954460020f71e9e820a5beeec96794779",
-                "pdf_header_ok": true,
-                "truetype_fontfile2": true,
-                "cff_or_cid_fontfile3": false,
-                "type3_fonts_present": false,
-                "embedded_font_evidence": true
-              },
-              "png": {
-                "present": true,
-                "bytes": 138934,
-                "sha256": "648044a2bb7ef10b28704cfd37ee6d4ae08644d922301cd21b420508a07cd984",
-                "width_px": 2102,
-                "height_px": 1464,
-                "mode": "RGBA",
-                "dpi": [
-                  599.9988,
-                  599.9988
-                ],
-                "expected_dpi": 600,
-                "dpi_ok": true,
-                "size_ok": true,
-                "pixel_range": [
-                  0,
-                  255
-                ],
-                "nonblank": true
-              },
-              "svg": {
-                "present": true,
-                "bytes": 13800,
-                "sha256": "1ace6c98ddcb6ffd2b102e0f91f66cb68aa763206e76a4930ec50c9d6b85ecfe",
-                "has_text_elements": true,
-                "has_paths": true,
-                "size_ok": true
-              }
-            },
-            "checks": {},
-            "passed": true,
-            "notes": []
-          },
-          "reproducibility": null,
           "data_to_visual_map": [
             {
               "source_column": "treatment",
@@ -301,97 +80,24 @@
               "unit": "g",
               "note": "Bar height (mean) or point/box position; zero baseline for bars."
             }
-          ],
-          "lineage": {
-            "n_input": 24,
-            "n_used": 23,
-            "n_excluded": 1,
-            "required_columns": [
-              "treatment",
-              "fruit_mass_g"
-            ],
-            "missing_columns": [],
-            "rules": "Complete-case handling for the columns required by this figure. Missing/invalid values were not imputed; declared sentinels are missing by rule.",
-            "excluded_rows_included_in_file": 1,
-            "lineage_file": "figure_1_lineage.json",
-            "excluded_preview": [
-              {
-                "source_row_id": 7,
-                "reasons": [
-                  "fruit_mass_g: missing/invalid/sentinel"
-                ]
-              }
-            ]
-          },
-          "verification": {
-            "passed": true,
-            "checks": [
-              {
-                "category": "Control",
-                "n_from_plot": 7,
-                "mean_plot": 37.75571428571429,
-                "mean_recomputed": 37.75571428571429,
-                "sd_plot": 2.3612980691620815,
-                "sd_recomputed": 2.3612980691620815,
-                "match": true
-              },
-              {
-                "category": "Low dose",
-                "n_from_plot": 8,
-                "mean_plot": 48.555,
-                "mean_recomputed": 48.555,
-                "sd_plot": 2.725053079430617,
-                "sd_recomputed": 2.725053079430617,
-                "match": true
-              },
-              {
-                "category": "High dose",
-                "n_from_plot": 8,
-                "mean_plot": 58.27,
-                "mean_recomputed": 58.27,
-                "sd_plot": 1.3833809515613757,
-                "sd_recomputed": 1.3833809515613757,
-                "match": true
-              }
-            ],
-            "method": "Independent recomputation from the figure's row-level CSV using NumPy."
-          }
+          ]
         },
         {
           "figure_id": "F2",
-          "file_prefix": "figure_2",
           "status": "delivered",
           "purpose": "correlation",
-          "requested_chart_hint": "scatter",
           "chart_type": "scatter_with_fit",
           "chart_reason": "association between two continuous variables; raw points with OLS fit and 95% mean-response confidence band",
-          "assumptions": [
-            "OLS is descriptive; it does not establish causality and is not extrapolated beyond the observed x range."
-          ],
           "rejected_alternatives": [
             "A joined line over unordered observations would falsely imply continuity or time order.",
             "A bar chart of paired means would discard the joint distribution and correlation."
           ],
-          "venue": {
-            "name": "单栏示例 / example single column",
-            "width_mm": 89.0,
-            "height_mm": 68.0,
-            "dpi": 600,
-            "min_font_pt": 6.0
-          },
-          "style": {
-            "font": {
-              "family": "Microsoft YaHei",
-              "path": "C:\\Windows\\Fonts\\msyh.ttc",
-              "cjk": true,
-              "ready": true,
-              "warnings": []
-            },
-            "palette": "Okabe-Ito colour-blind-safe + marker/line style redundancy",
-            "minimum_font_pt": 6.0
-          },
-          "format_gaps": [],
-          "layout_adjustments": [],
+          "assumptions": [
+            "OLS is descriptive; it does not establish causality and is not extrapolated beyond the observed x range."
+          ],
+          "n_input": 24,
+          "n_used": 23,
+          "n_excluded": 1,
           "files": {
             "pdf": "figure_2.pdf",
             "png": "figure_2.png",
@@ -402,72 +108,12 @@
             "spec": "figure_2_spec.json",
             "lineage": "figure_2_lineage.json"
           },
-          "n_input": 24,
-          "n_used": 23,
-          "n_excluded": 1,
-          "labels": {
-            "x": "株高 (cm)",
-            "y": "果实质量 (g)",
-            "title": "株高与果实质量的关系（按\n处理组分色，总体拟合）"
+          "format_gaps": [],
+          "qa": {
+            "passed": true
           },
-          "analysis": {
-            "figure_id": "F2",
-            "chart_type": "scatter_with_fit",
-            "x": "shoot_length_cm",
-            "y": "fruit_mass_g",
-            "group": "treatment",
-            "fit_group": false,
-            "fit_drawn": true,
-            "x_label": "株高 (cm)",
-            "y_label": "果实质量 (g)",
-            "n_input": 24,
-            "n_used": 23,
-            "n_excluded": 1,
-            "fits": [
-              {
-                "group": null,
-                "n": 23,
-                "slope": 1.3689449165249037,
-                "intercept": -39.26744162176544,
-                "r": 0.9615197312151832,
-                "p_value": 2.9403413501591424e-13,
-                "r2": 0.9245201935161178,
-                "adj_r2": 0.9209259170168853,
-                "rmse": 2.341084964476998,
-                "mae": 1.8568100676185633,
-                "slope_se": 0.08535589377670807,
-                "slope_ci95": [
-                  1.1914376180977564,
-                  1.546452214952051
-                ],
-                "method": "Ordinary least squares (OLS)",
-                "confidence_level": 0.95,
-                "note": "",
-                "mse": 6.0026482214621995
-              }
-            ],
-            "groups": [
-              "Control",
-              "Low dose",
-              "High dose"
-            ],
-            "numeric_verification": {
-              "passed": true,
-              "checks": [
-                {
-                  "group": null,
-                  "n": 23,
-                  "r_recomputed": 0.961519731215183,
-                  "slope_recomputed": 1.368944916524903,
-                  "fit_r": 0.9615197312151832,
-                  "fit_slope": 1.3689449165249037,
-                  "match": true
-                }
-              ],
-              "method": "Independent Pearson r and degree-1 polynomial slope recomputation from the figure's row-level CSV."
-            },
-            "notes": [],
-            "method_note": "散点为原始观测；实线为普通最小二乘拟合；阴影为均值响应的 95% 置信带（非预测区间）。"
+          "verification": {
+            "passed": true
           },
           "caption": {
             "figure_id": "F2",
@@ -477,52 +123,6 @@
             "standalone_text": "图 F2（scatter_with_fit）。 标题：株高与果实质量的关系（按 处理组分色，总体拟合）。 分析样本：23/24 行；1 行因本图必需字段缺失/无效/声明哨兵而未进入该图计算（未插补）。 散点为原始观测；实线为普通最小二乘拟合；阴影为均值响应的 95% 置信带（非预测区间）。 OLS 拟合：r=0.9615, p=2.94e-13, n=23。这些是描述性关联，未进行因果推断，也未在观测 x 范围外外推。 数据源：SYNTHETIC greenhouse example (not a fixed case)。 分组同时使用颜色与标记形状；图例列出各组 n。 限制：观察性数据中的相关/拟合/组间差异不代表因果关系；未插补、未自动剔除离群值，未在观测范围之外外推。",
             "notes": []
           },
-          "qa": {
-            "formats": {
-              "pdf": {
-                "present": true,
-                "bytes": 38999,
-                "sha256": "5eeec845388ebd89b9a0d975b3065815b2b822bfd671c1d01ac043d59928b3f6",
-                "pdf_header_ok": true,
-                "truetype_fontfile2": true,
-                "cff_or_cid_fontfile3": false,
-                "type3_fonts_present": false,
-                "embedded_font_evidence": true
-              },
-              "png": {
-                "present": true,
-                "bytes": 230219,
-                "sha256": "df01768bc28e8380b73d88312f45fe651d1d0728f7f66e2615560e0c5608218e",
-                "width_px": 2102,
-                "height_px": 1606,
-                "mode": "RGBA",
-                "dpi": [
-                  599.9988,
-                  599.9988
-                ],
-                "expected_dpi": 600,
-                "dpi_ok": true,
-                "size_ok": true,
-                "pixel_range": [
-                  0,
-                  255
-                ],
-                "nonblank": true
-              },
-              "svg": {
-                "present": true,
-                "bytes": 31745,
-                "sha256": "531740da1b81567824df14791a780eadb0afa0562841b9837c661b3da716a366",
-                "has_text_elements": true,
-                "has_paths": true,
-                "size_ok": true
-              }
-            },
-            "checks": {},
-            "passed": true,
-            "notes": []
-          },
-          "reproducibility": null,
           "data_to_visual_map": [
             {
               "source_column": "shoot_length_cm",
@@ -559,44 +159,7 @@
               "unit": "g",
               "note": "95% confidence band for the mean response, not a prediction interval."
             }
-          ],
-          "lineage": {
-            "n_input": 24,
-            "n_used": 23,
-            "n_excluded": 1,
-            "required_columns": [
-              "shoot_length_cm",
-              "fruit_mass_g",
-              "treatment"
-            ],
-            "missing_columns": [],
-            "rules": "Complete-case handling for the columns required by this figure. Missing/invalid values were not imputed; declared sentinels are missing by rule.",
-            "excluded_rows_included_in_file": 1,
-            "lineage_file": "figure_2_lineage.json",
-            "excluded_preview": [
-              {
-                "source_row_id": 7,
-                "reasons": [
-                  "fruit_mass_g: missing/invalid/sentinel"
-                ]
-              }
-            ]
-          },
-          "verification": {
-            "passed": true,
-            "checks": [
-              {
-                "group": null,
-                "n": 23,
-                "r_recomputed": 0.961519731215183,
-                "slope_recomputed": 1.368944916524903,
-                "fit_r": 0.9615197312151832,
-                "fit_slope": 1.3689449165249037,
-                "match": true
-              }
-            ],
-            "method": "Independent Pearson r and degree-1 polynomial slope recomputation from the figure's row-level CSV."
-          }
+          ]
         }
       ]
     },
@@ -725,19 +288,19 @@
         {
           "name": "pipeline.py",
           "path": "repro/scripts/pipeline.py",
-          "sha256": "a39bf20b0442eb1b625166f604809efb23834db929da4564153752c5f874d660",
-          "bytes": 74290
+          "sha256": "c9878e81a1d0205342f46c7008acebf3192817d456bd7d2acfcf0148fd2c56ee",
+          "bytes": 85930
         },
         {
           "name": "plotting.py",
           "path": "repro/scripts/plotting.py",
-          "sha256": "6d399efdb47e0d50fa428b8a7fde3e9e8560183c6856d78843205ddd7821be7f",
+          "sha256": "3bf34e225cb55ac16cb2d8d74cd10e8a8d11852d38086a00d0dd07d845f833fb",
           "bytes": 158647
         },
         {
           "name": "sci_viz_core.py",
           "path": "repro/scripts/sci_viz_core.py",
-          "sha256": "43912673f1548c177a5410956788191952d04780c975d7ee4bbf22e408aa3d9b",
+          "sha256": "fbbf9e6739533c5df83518c1e4f5dd3f188b0aaf5757ad5e18fb0a071035259c",
           "bytes": 74356
         },
         {
@@ -749,8 +312,8 @@
         {
           "name": "validate.py",
           "path": "repro/scripts/validate.py",
-          "sha256": "20b4e079c38a8cc7996a8b3f1a995609655b0353d2cb526eabd753fb4f92f3fd",
-          "bytes": 8087
+          "sha256": "99eec56892ae60c24cabcdb1d24bd6fbee4823d0ee754cbd1c016b7489de55d6",
+          "bytes": 8468
         }
       ],
       "environment": {
@@ -766,7 +329,7 @@
       },
       "skill": {
         "name": "research-data-visualization",
-        "version": "1.1.0",
+        "version": "1.2.0",
         "root": "repro/scripts"
       },
       "reproduction": {
@@ -825,6 +388,7 @@
       "status": "filled"
     }
   },
+  "result_full": "result_full.json",
   "figures": {
     "n_requested": 2,
     "n_delivered": 2,
@@ -857,82 +421,10 @@
           "lineage": "figure_1_lineage.json"
         },
         "qa": {
-          "formats": {
-            "pdf": {
-              "present": true,
-              "bytes": 34668,
-              "sha256": "2ee3257af5e78faac63a140ccda7cd1954460020f71e9e820a5beeec96794779",
-              "pdf_header_ok": true,
-              "truetype_fontfile2": true,
-              "cff_or_cid_fontfile3": false,
-              "type3_fonts_present": false,
-              "embedded_font_evidence": true
-            },
-            "png": {
-              "present": true,
-              "bytes": 138934,
-              "sha256": "648044a2bb7ef10b28704cfd37ee6d4ae08644d922301cd21b420508a07cd984",
-              "width_px": 2102,
-              "height_px": 1464,
-              "mode": "RGBA",
-              "dpi": [
-                599.9988,
-                599.9988
-              ],
-              "expected_dpi": 600,
-              "dpi_ok": true,
-              "size_ok": true,
-              "pixel_range": [
-                0,
-                255
-              ],
-              "nonblank": true
-            },
-            "svg": {
-              "present": true,
-              "bytes": 13800,
-              "sha256": "1ace6c98ddcb6ffd2b102e0f91f66cb68aa763206e76a4930ec50c9d6b85ecfe",
-              "has_text_elements": true,
-              "has_paths": true,
-              "size_ok": true
-            }
-          },
-          "checks": {},
-          "passed": true,
-          "notes": []
+          "passed": true
         },
         "verification": {
-          "passed": true,
-          "checks": [
-            {
-              "category": "Control",
-              "n_from_plot": 7,
-              "mean_plot": 37.75571428571429,
-              "mean_recomputed": 37.75571428571429,
-              "sd_plot": 2.3612980691620815,
-              "sd_recomputed": 2.3612980691620815,
-              "match": true
-            },
-            {
-              "category": "Low dose",
-              "n_from_plot": 8,
-              "mean_plot": 48.555,
-              "mean_recomputed": 48.555,
-              "sd_plot": 2.725053079430617,
-              "sd_recomputed": 2.725053079430617,
-              "match": true
-            },
-            {
-              "category": "High dose",
-              "n_from_plot": 8,
-              "mean_plot": 58.27,
-              "mean_recomputed": 58.27,
-              "sd_plot": 1.3833809515613757,
-              "sd_recomputed": 1.3833809515613757,
-              "match": true
-            }
-          ],
-          "method": "Independent recomputation from the figure's row-level CSV using NumPy."
+          "passed": true
         },
         "format_gaps": [],
         "data_to_visual_map": [
@@ -951,53 +443,7 @@
             "note": "Bar height (mean) or point/box position; zero baseline for bars."
           }
         ],
-        "series": [
-          {
-            "category": "Control",
-            "n": 7,
-            "mean": 37.75571428571429,
-            "sd": 2.3612980691620815,
-            "se": 0.8924867803285519,
-            "ci95": 2.1838364797761587,
-            "ci95_lower": 35.57187780593813,
-            "ci95_upper": 39.93955076549045,
-            "median": 37.37,
-            "q1": 35.89,
-            "q3": 39.474999999999994,
-            "error": 2.3612980691620815,
-            "error_type": "sd"
-          },
-          {
-            "category": "Low dose",
-            "n": 8,
-            "mean": 48.555,
-            "sd": 2.725053079430617,
-            "se": 0.9634517557793364,
-            "ci95": 2.278201386955467,
-            "ci95_lower": 46.276798613044534,
-            "ci95_upper": 50.833201386955466,
-            "median": 48.205,
-            "q1": 46.0725,
-            "q3": 50.5375,
-            "error": 2.725053079430617,
-            "error_type": "sd"
-          },
-          {
-            "category": "High dose",
-            "n": 8,
-            "mean": 58.27,
-            "sd": 1.3833809515613757,
-            "se": 0.48909902590667376,
-            "ci95": 1.1565354180893281,
-            "ci95_lower": 57.11346458191068,
-            "ci95_upper": 59.42653541808933,
-            "median": 57.685,
-            "q1": 57.2625,
-            "q3": 59.72,
-            "error": 1.3833809515613757,
-            "error_type": "sd"
-          }
-        ],
+        "series": null,
         "fits": null,
         "numeric_verification_passed": true,
         "caption": {
@@ -1035,64 +481,10 @@
           "lineage": "figure_2_lineage.json"
         },
         "qa": {
-          "formats": {
-            "pdf": {
-              "present": true,
-              "bytes": 38999,
-              "sha256": "5eeec845388ebd89b9a0d975b3065815b2b822bfd671c1d01ac043d59928b3f6",
-              "pdf_header_ok": true,
-              "truetype_fontfile2": true,
-              "cff_or_cid_fontfile3": false,
-              "type3_fonts_present": false,
-              "embedded_font_evidence": true
-            },
-            "png": {
-              "present": true,
-              "bytes": 230219,
-              "sha256": "df01768bc28e8380b73d88312f45fe651d1d0728f7f66e2615560e0c5608218e",
-              "width_px": 2102,
-              "height_px": 1606,
-              "mode": "RGBA",
-              "dpi": [
-                599.9988,
-                599.9988
-              ],
-              "expected_dpi": 600,
-              "dpi_ok": true,
-              "size_ok": true,
-              "pixel_range": [
-                0,
-                255
-              ],
-              "nonblank": true
-            },
-            "svg": {
-              "present": true,
-              "bytes": 31745,
-              "sha256": "531740da1b81567824df14791a780eadb0afa0562841b9837c661b3da716a366",
-              "has_text_elements": true,
-              "has_paths": true,
-              "size_ok": true
-            }
-          },
-          "checks": {},
-          "passed": true,
-          "notes": []
+          "passed": true
         },
         "verification": {
-          "passed": true,
-          "checks": [
-            {
-              "group": null,
-              "n": 23,
-              "r_recomputed": 0.961519731215183,
-              "slope_recomputed": 1.368944916524903,
-              "fit_r": 0.9615197312151832,
-              "fit_slope": 1.3689449165249037,
-              "match": true
-            }
-          ],
-          "method": "Independent Pearson r and degree-1 polynomial slope recomputation from the figure's row-level CSV."
+          "passed": true
         },
         "format_gaps": [],
         "data_to_visual_map": [
@@ -1133,29 +525,7 @@
           }
         ],
         "series": null,
-        "fits": [
-          {
-            "group": null,
-            "n": 23,
-            "slope": 1.3689449165249037,
-            "intercept": -39.26744162176544,
-            "r": 0.9615197312151832,
-            "p_value": 2.9403413501591424e-13,
-            "r2": 0.9245201935161178,
-            "adj_r2": 0.9209259170168853,
-            "rmse": 2.341084964476998,
-            "mae": 1.8568100676185633,
-            "slope_se": 0.08535589377670807,
-            "slope_ci95": [
-              1.1914376180977564,
-              1.546452214952051
-            ],
-            "method": "Ordinary least squares (OLS)",
-            "confidence_level": 0.95,
-            "note": "",
-            "mse": 6.0026482214621995
-          }
-        ],
+        "fits": null,
         "numeric_verification_passed": true,
         "caption": {
           "figure_id": "F2",
