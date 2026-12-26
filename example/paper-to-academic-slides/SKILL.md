@@ -98,7 +98,26 @@ python3 -B /skills/weekly-skill/scripts/paper2slides.py finalize \
 # Convenience one-shot (prepare + build + render + finalize)
 python3 -B /skills/weekly-skill/scripts/paper2slides.py run \
   --case /input/case.json --work /app/work --out /app/output
+
+# Equivalent root entry (works from any current directory)
+python3 -B /skills/weekly-skill/run.py --case /input/case.json \
+  --work /app/work --out /app/output
 ```
+
+**Canonical finalization.** `finalize` publishes the current public delivery
+shape: exactly one `.pptx` (`presentation.pptx`), a matching `presentation.pdf`
+when rendered, `slide-1.png`…, `result.json` (lean result-first), `result_full.json`
+(full audit), and the canonical evidence files (`verification.json`,
+`template_integrity.json`, `template_catalog.json`, `page_evidence_mapping.json`,
+`consistency.json`, `deviations.json/.md`, `export_audit.json`, `bounds_report.json`,
+`coverage.json`, `render_record.json`, `run_manifest.json`). The pre-final names
+`main.pptx` / `main.pdf` are working names only; do not leave them as a second
+deck in `/app/output`.
+
+Public status vocabulary is `success | partial | failed | blocked`; the old
+`complete | partial | empty | input_error` object is kept as `status_detail`.
+The concise console summary uses the public status, and contract `status` is
+mapped to the enum declared by the case.
 
 `prepare` writes:
 

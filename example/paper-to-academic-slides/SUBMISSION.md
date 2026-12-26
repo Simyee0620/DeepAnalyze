@@ -1,12 +1,14 @@
 # 学术 PPT 模板与格式适配 Skill 提交说明
 
 - **作品名称**：`paper-to-academic-slides`
-- **版本**：`1.2.0`
+- **版本**：`1.3.0`
 - **Skill 入口**：`SKILL.md`
 - **运行入口**：`scripts/paper2slides.py`（`prepare` / `validate` / `build` / `history` / `diff` / `rollback` / `render` / `finalize` / `run`）
 - **适用平台**：Agentic Science Playground / DeepSeek Harness；也适用于任意能执行 Python 的运行环境。
 - **GitHub 公开链接**：`https://github.com/Simyee0620/DeepAnalyze/tree/main/example/paper-to-academic-slides`（DeepAnalyze 的公共 fork 目录；不依赖上游仓库写权限）。
 - **提交包类型**：**仅文本文件**。本目录没有 `.pptx`、`.pdf`、`.png` 等二进制文档；可编辑演示、目标模板适配层、PDF/PNG 预览、格式审计、逐页 diff 和版本快照由平台在固定案例运行时生成。
+
+**本地/官方历史**：本 Skill 的先前版本已由平台评分两次，分别为 **60** 与 **66**。v1.3.0 尚未提交；它针对官方结果暴露的交付卫生与统一契约问题做了本地改造：输出目录只保留一个 `presentation.pptx`、使用 `presentation.pptx/presentation.pdf/slide-N.png` 规范名、`result.json` 精简为 result-first、字段值按当前输出契约回填、统一 `success/partial/failed/blocked` 状态，并新增模板部件完整性/导出/覆盖/越界/逐页证据等结构化审计。
 
 ## 好任务：为什么值得做
 

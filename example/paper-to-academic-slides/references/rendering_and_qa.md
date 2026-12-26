@@ -1,5 +1,10 @@
 # Rendering, QA, status and contract binding
 
+Before the finalization passthrough, working names `main.pptx` / `main.pdf` are used.
+The finalized public delivery uses exactly one `presentation.pptx`, a matching
+`presentation.pdf`, root `slide-1.png`…, compact `result.json` and full
+`result_full.json`; `main.*` must not remain as a duplicate deck.
+
 ## Renderer strategy
 
 `render` tries:

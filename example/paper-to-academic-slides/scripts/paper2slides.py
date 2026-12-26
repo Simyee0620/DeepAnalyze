@@ -63,7 +63,7 @@ except Exception as exc:  # pragma: no cover
 
 
 SKILL_NAME = "paper-to-academic-slides"
-SKILL_VERSION = "1.2.0"
+SKILL_VERSION = "1.3.0"
 TZ = timezone(timedelta(hours=8))
 
 TEXT_SUFFIXES = {".pdf", ".docx", ".md", ".txt", ".tex"}
@@ -387,6 +387,9 @@ def resolve_inputs(case: Mapping, case_path: Path, task_text: str,
     case_dir = case_path.parent
     findings: list[dict] = []
     for key_path, value, raw_path in _walk_path_values(case):
+        kp_low = str(key_path).casefold()
+        if any(token in kp_low for token in ("output_contract", "outputcontract", "expected_artifacts", "outputs.")):
+            continue
         role = _classify_path(raw_path, key_path)
         resolved = _resolve_ref(value, case_dir)
         findings.append({
@@ -5831,6 +5834,19 @@ def finalize(case_path: Path, work: Path, out: Path, pdf: str | Path | None = No
              renders_dir: str | Path | None = None, visual_review: str = "not_recorded",
              visual_review_note: str = "") -> dict:
     out.mkdir(parents=True, exist_ok=True)
+    # A previous finalize may already have canonicalized the deck to the
+    # public name. Restore a temporary working copy so re-finalization is
+    # idempotent; the post-pass will remove it again.
+    if not (out / "main.pptx").is_file() and (out / "presentation.pptx").is_file():
+        try:
+            shutil.copy2(out / "presentation.pptx", out / "main.pptx")
+        except OSError:
+            pass
+    if not (out / "main.pdf").is_file() and (out / "presentation.pdf").is_file():
+        try:
+            shutil.copy2(out / "presentation.pdf", out / "main.pdf")
+        except OSError:
+            pass
     case = read_json(case_path, {}) or {}
     manifest = read_json(work / "input_manifest.json", {}) or {}
     paper = read_json(work / "paper" / "paper.json", {}) or {}
@@ -6491,16 +6507,27 @@ def finalize(case_path: Path, work: Path, out: Path, pdf: str | Path | None = No
                                   "sha256": sha256_file(out / "result.json")}},
     }
     write_json(out / "manifest.json", external)
+    # Canonical result-first output: one presentation.pptx, public status,
+    # concrete contract values, compact result.json and full audit.
+    try:
+        import canonicalize as _canonicalize
+        canonical = _canonicalize.canonicalize_output(case, work, out)
+        if isinstance(canonical, Mapping):
+            result = canonical
+    except Exception as _canon_exc:
+        warnings.append({"item": "canonicalization", "reason": f"{type(_canon_exc).__name__}: {_canon_exc}"})
+    canonical_renders = result.get("renders") if isinstance(result.get("renders"), Mapping) else renders
     summary = {
-        "status": overall,
+        "status": result.get("status") if isinstance(result.get("status"), str) else overall,
+        "status_label": result.get("status_label"),
         "case_id": result.get("case_id"),
         "slides": len(plan.get("slides") or []),
         "render": renders.get("status"),
-        "presentation": str(main_pptx),
-        "pdf": renders.get("pdf"),
-        "images": renders.get("image_count"),
-        "qa_passed": qa.get("passed"),
-        "unmet": unmet,
+        "presentation": str(out / "presentation.pptx" if (out / "presentation.pptx").is_file() else main_pptx),
+        "pdf": canonical_renders.get("pdf"),
+        "images": len((result.get("outputs") or {}).get("pngs") or []),
+        "qa_passed": (result.get("qa_summary") or {}).get("passed", qa.get("passed")),
+        "unmet": (result.get("status_detail") or {}).get("unmet", unmet),
         "warnings": warnings,
     }
     print(json.dumps(summary, ensure_ascii=False, indent=1))
@@ -6524,6 +6551,22 @@ def run_pipeline(case_path: Path, work: Path, out: Path, plan_path: Path | None 
                  mode: str = "auto") -> dict:
     work.mkdir(parents=True, exist_ok=True)
     out.mkdir(parents=True, exist_ok=True)
+    try:
+        if not (out / "result.json").is_file():
+            case_obj = read_json(case_path, {}) or {}
+            write_json(out / "result.json", {
+                "schema_version": "paper2slides-result/v1",
+                "case_id": case_obj.get("case_id") or case_obj.get("id") or "unknown",
+                "status": "partial", "status_label": "partial",
+                "status_reason": "Pipeline in progress or interrupted before final validation.",
+                "output_contract": case_obj.get("output_contract") or {},
+                "output_contract_unmapped": [],
+                "uncertainty": [{"item": "pipeline", "reason": "in progress or interrupted"}],
+                "sources": [], "change_log": [], "outputs": {},
+                "skill": {"name": SKILL_NAME, "version": SKILL_VERSION},
+            })
+    except Exception:
+        pass
     need_prepare = not (work / "paper" / "paper.json").is_file() or not (work / "input_manifest.json").is_file()
     if need_prepare or reset_plan:
         prepare(case_path, work, task_path=task_path, overrides=overrides, reset_plan=reset_plan,
@@ -6587,7 +6630,7 @@ def _cmd_finalize(args: argparse.Namespace) -> int:
     res = finalize(Path(args.case), Path(args.work), Path(args.out), pdf=args.pdf,
                    renders_dir=args.renders_dir, visual_review=args.visual_review,
                    visual_review_note=args.visual_review_note)
-    return 0 if res.get("summary", {}).get("status") in ("complete", "partial") else 1
+    return 0 if res.get("summary", {}).get("status") in ("success", "complete", "partial") else 1
 
 
 def _cmd_run(args: argparse.Namespace) -> int:
@@ -6601,7 +6644,7 @@ def _cmd_run(args: argparse.Namespace) -> int:
                                   "starting_deck": args.starting_deck},
                        page_renders=args.page_renders,
                        extra_figure_files=args.figure_files, mode=args.mode)
-    return 0 if res.get("summary", {}).get("status") in ("complete", "partial") else 1
+    return 0 if res.get("summary", {}).get("status") in ("success", "complete", "partial") else 1
 
 
 def main(argv: Sequence[str] | None = None) -> int:

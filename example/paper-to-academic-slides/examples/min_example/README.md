@@ -36,7 +36,7 @@ python3 -B scripts/paper2slides.py finalize \
   --case examples/min_example/input/case.json \
   --work /tmp/p2s-example-work \
   --out /tmp/p2s-example-output \
-  --pdf /path/to/rendered/main.pdf \
+  --pdf /path/to/rendered/presentation.pdf \
   --renders-dir /path/to/rendered/slide_pngs \
   --visual-review passed
 ```
@@ -44,9 +44,10 @@ python3 -B scripts/paper2slides.py finalize \
 ## Illustrative output
 
 `expected/example_result_excerpt.json` is an excerpt of a local run. It includes
-the `_is_example` marker and an explicit warning. The local run produced:
+the `example_only` marker and an explicit warning. The local run produced:
 
-- 6 slides, 6 real rendered PNG pages;
+- 6 slides in one `presentation.pptx` (the excerpt above was produced without a
+  local renderer, so the honest status is **partial**);
 - 13 verified evidence quotes, 0 unsupported numbers;
 - status **partial** because the example has no actual supplied template;
 - template mode `template_layouts` with `default_template_used=true`;

@@ -1,5 +1,7 @@
 # paper-to-academic-slides
 
+Version 1.3.0 · <https://github.com/Simyee0620/DeepAnalyze/tree/main/example/paper-to-academic-slides>
+
 A text-only Agent Skill for **template migration, format adaptation and editing**
 of academic presentations: source-deck content or a paper reflowed into a target
 master/layout/theme, page-level narrative, source figure/table references,
@@ -178,15 +180,19 @@ slide PNGs and a contact sheet. `finalize` checks:
   master/default title/body sizes, image aspect/crop, page numbers/footers,
   title/body consistency, theme/used/missing fonts and export consistency.
 
-The final status is `complete`, `partial` or `input_error`; missing template,
-OCR/vector-figure gaps, missing renderer/renders, unsupported numbers or
-unresolved evidence are reported, not hidden.
+The public status is `success`, `partial`, `failed` or `blocked`; the detailed
+legacy status (`complete`, `partial`, `empty`, `input_error`) is preserved under
+`status_detail`. Missing template, OCR/vector-figure gaps, missing
+renderer/renders, unsupported numbers or unresolved evidence are reported, not
+hidden.
 
 ## Editing, versions and rollback
 
 Every `build` is an immutable version. A version snapshots the normalized plan,
-the editable PPTX, the build audit, a page-level diff and `index.json`. The
-output includes `versions/vNNN/` so a reviewer can open a previous deck source,
+the editable PPTX, the build audit, a page-level diff and `index.json` under
+`/app/work/versions/`. The public `/app/output/versions/` retains the review JSON
+and diff records; deck snapshots remain in work so the output keeps exactly one
+pptx. A reviewer can open a previous deck source from the recorded work path,
 not just read a description. A new version is created only when the plan,
 paper, base, template or content identity changes; repeated build/finalize
 runs are idempotent.
@@ -200,6 +206,32 @@ rollback and its diff, keeping history append-only.
 
 See `references/versioning_and_editing.md`.
 
+## Canonical final output
+
+`finalize` performs a deterministic publication pass after the normal QA:
+
+- **one deck only**: `main.pptx` is renamed to `presentation.pptx`; any version
+  snapshot `.pptx` under `/app/output` is removed from the delivery (the deck
+  snapshots remain under `/app/work/versions` and version metadata points there);
+- `presentation.pdf` plus root `slide-1.png`… are canonical when a real renderer
+  supplied previews;
+- `result.json` is the lean, result-first document; `result_full.json` keeps the
+  complete audit, duplicated legacy fields and per-slide detail;
+- contract fields are filled with concrete values (`presentation.pptx`, evidence
+  paths, status enum mapped to the case declaration);
+- canonical evidence files are written: `verification.json`,
+  `template_integrity.json`, `template_catalog.json`,
+  `page_evidence_mapping.json`, `consistency.json`, `deviations.json/.md`,
+  `export_audit.json`, `bounds_report.json`, `coverage.json`,
+  `render_record.json` and `run_manifest.json`;
+- `status` follows the public `success | partial | failed | blocked` vocabulary
+  and `status_label` keeps `complete | partial | failed | blocked`; the old
+  detailed object remains under `status_detail`.
+
+The root `run.py` entry is equivalent to `scripts/paper2slides.py run` and works
+from any current directory. A `--case` invocation, or the public-style
+`--input DIR` form, is accepted.
+
 ## Repository layout
 
 ```
@@ -207,7 +239,9 @@ SKILL.md                          Agent-facing contract and workflow
 README.md                         This overview
 SUBMISSION.md                     Challenge rationale and local evidence
 requirements.txt                  Runtime Python dependencies
+run.py                            Root one-shot entry (works from any cwd)
 scripts/paper2slides.py           prepare / validate / build / history / diff / rollback / render / finalize / run
+scripts/canonicalize.py           Canonical output names, public result/status/contract, evidence files and one-pptx hygiene
 references/
   plan_and_evidence.md            Plan schema, evidence rules and no-fabrication policy
   template_and_layouts.md         Template/starting-deck handling and layout rules
@@ -260,13 +294,14 @@ Local tests are not official fixed-case or whiteboard scores:
   template master/layout/theme preserved, footer text retained.
 - Version/editing regression on the same case: v001 initial, v002 three edited
   titles (page diff: 3 changed, 3 unchanged), rollback to v001 → v003, re-apply
-  v002 → v004. Final result complete, 6/6 renders, 4 immutable versions, 2
+  v002 → v004. Final result `success` (`status_detail` complete), 6/6 renders,
+  4 immutable versions, 2
   rollbacks, `page_diff.json`/`diff.md`/`run_log.json` present.
 - Source-deck→target-template migration test: 6-slide source deck content and its
   picture migrated into a separate 16:9 target template; target master/layout
   inherited; title top positions consistent across all content pages; source
   bullets/notes retained; image aspect distortion 0.0%; page numbers `2/6`–`6/6`;
-  format checks all true; 6/6 pages rendered; status complete.
+  format checks all true; 6/6 pages rendered; status `success`.
 - Text-only minimal example (default template, no figure): 6/6 pages rendered,
   13/13 quotes verified, 0 unsupported numbers; status partial only because no
   actual template was supplied by the text-only example.

@@ -22,7 +22,9 @@ latest_diff.json
 diff.md
 ```
 
-`/app/output/versions/` is a published copy; `/app/output/version_history.json`
+`/app/output/versions/` retains the plan/audit/diff JSON; the deck snapshots
+remain in `/app/work/versions/` so the delivery keeps exactly one pptx, and
+version metadata records the work-relative snapshot path. `/app/output/version_history.json`
 is the current history, `/app/output/page_diff.json` and `diff.md` are the latest
 per-page diff, and `/app/output/run_log.json` records the run stages. The plan
 and deck are both snapshotted so a reviewer can open a prior version's source,
