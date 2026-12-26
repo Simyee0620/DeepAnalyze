@@ -1,0 +1,26 @@
+{
+  "case": "water_quality_case (offline anonymized demo)",
+  "reproduce_script_verified_sha256": "9ba1130323be326fca546be16fc15a9040695c679bf3d204fca457b5a649a035",
+  "outputs": {
+    "change-log.csv": {
+      "bytes": 1936,
+      "lines": 9,
+      "sha256": "9fc394977a0060410b8962993314a36486742969c9376dd369eb2da9cc3fea29"
+    },
+    "cleaned.csv": {
+      "bytes": 210,
+      "lines": 5,
+      "sha256": "3d45c29c2885943e7f454386d00ad4aea8980f4b6a5a49dbdc30ee176eb8cebc"
+    },
+    "quality-report.json": {
+      "bytes": 1204,
+      "lines": 57,
+      "sha256": "90f3757e305e58f2bcfdf35aec2f501455fd9debfd1da5e76384df76819d77c6"
+    },
+    "record-map.csv": {
+      "bytes": 777,
+      "lines": 6,
+      "sha256": "c7201c7565c9948b6e382870ec2577fcd472799204e162f2fe577739ac180947"
+    }
+  }
+}

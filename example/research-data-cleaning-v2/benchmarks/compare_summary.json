@@ -1,0 +1,89 @@
+{
+  "benchmark_version": "v9-K-zero-hardcoded-executable-matrix",
+  "total_cases": 5,
+  "skill_pass_count": 5,
+  "total_expected_cells": 15,
+  "skill_total_error_cells": 0,
+  "naive_total_error_cells": 14,
+  "naive_total_file_crashes": 2,
+  "controlled_comparison": {
+    "naive_no_check_baseline_detected": "0/10",
+    "skill_detected": "10/10",
+    "legitimate_row_reorder_false_positives": 0,
+    "legitimate_true_zero_false_positives": 0,
+    "faults": {
+      "F01_inline_sci_unit": true,
+      "F02_true_zero_guard": true,
+      "F03_censored_no_imputation_with_bound": true,
+      "F04_affine_uncertainty_integrity": true,
+      "F05_unit_conflict_guard": true,
+      "F06_ambiguous_date_isolation": true,
+      "F07_many_to_many_join_guard": true,
+      "F08_exact_fraction_fahrenheit_boundary": true,
+      "F09_ton_prefix_and_sample_id_guard": true,
+      "F10_disk_verify_input_immutability": true
+    }
+  },
+  "cases": [
+    {
+      "case": "bench_01_si_sci_thousands_zero_bound",
+      "input_rows": 4,
+      "output_rows": 4,
+      "expected_cells": 4,
+      "skill_error_cells": 0,
+      "disk_verify_pass": true,
+      "skill_elapsed_ms": 18.54,
+      "reproduce_sha256_match": true,
+      "naive_error_cells": 4,
+      "naive_file_crashes": 0
+    },
+    {
+      "case": "bench_02_exact_affine_and_cross_decimal_superset",
+      "input_rows": 4,
+      "output_rows": 3,
+      "expected_cells": 3,
+      "skill_error_cells": 0,
+      "disk_verify_pass": true,
+      "skill_elapsed_ms": 17.18,
+      "reproduce_sha256_match": true,
+      "naive_error_cells": 3,
+      "naive_file_crashes": 0
+    },
+    {
+      "case": "bench_03_order_independent_dedupe_and_date",
+      "input_rows": 3,
+      "output_rows": 2,
+      "expected_cells": 2,
+      "skill_error_cells": 0,
+      "disk_verify_pass": true,
+      "skill_elapsed_ms": 16.47,
+      "reproduce_sha256_match": true,
+      "naive_error_cells": 1,
+      "naive_file_crashes": 0
+    },
+    {
+      "case": "bench_04_sqlite_utf16_gb18030_join_excess",
+      "input_rows": 3,
+      "output_rows": 3,
+      "expected_cells": 3,
+      "skill_error_cells": 0,
+      "disk_verify_pass": true,
+      "skill_elapsed_ms": 18.11,
+      "reproduce_sha256_match": true,
+      "naive_error_cells": 3,
+      "naive_file_crashes": 2
+    },
+    {
+      "case": "bench_05_multitable_tables_mode",
+      "input_rows": 3,
+      "output_rows": 3,
+      "expected_cells": 3,
+      "skill_error_cells": 0,
+      "disk_verify_pass": true,
+      "skill_elapsed_ms": 20.15,
+      "reproduce_sha256_match": true,
+      "naive_error_cells": 3,
+      "naive_file_crashes": 0
+    }
+  ]
+}
