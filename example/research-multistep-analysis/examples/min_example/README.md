@@ -27,9 +27,6 @@ python3 -B scripts/run_multistep.py \
   --case examples/min_example/input/case.json \
   --out /tmp/multistep-min-example
 
-# equivalent root entrypoint
-python3 -B run.py --case examples/min_example/input/case.json --out /tmp/multistep-min-example
-
 python3 -B scripts/validate.py \
   --case examples/min_example/input/case.json \
   --result /tmp/multistep-min-example/result.json
@@ -73,7 +70,6 @@ The real run writes many more files than the excerpt:
 
 ```
 result.json
-result_full.json
 report.md
 steps.json
 field_mapping.json / .csv
@@ -95,7 +91,6 @@ repro/scripts/, repro/case.json, repro/REPRODUCE.md
 reproducibility.json
 ```
 
-The example run used to produce the excerpt returned public `status = "success"`
-(`status_detail.overall = "complete"`) with two delivered figures and passed the
-multistep validation; the full number/lineage audit is in `result_full.json`.
-Treat it as an interface example, not a formal score.
+The example run used to produce the excerpt returned `status.overall = "complete"` with
+two delivered figures and passed the multistep validation. Treat it as an interface
+example, not a formal score.

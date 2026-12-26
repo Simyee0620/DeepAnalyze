@@ -22,11 +22,11 @@ case + task + data dictionary
 → output_contract bound at top level
 ```
 
-The deployed entrypoint is `scripts/run_multistep.py` (the root `run.py` is an equivalent convenience wrapper). It runs the existing figure/statistics engine (`scripts/pipeline.py`) and then adds the multistep ledger. `pipeline.py` remains the internal engine and is included in `repro/scripts/`.
+The deployed entrypoint is `scripts/run_multistep.py`. It runs the existing figure/statistics engine (`scripts/pipeline.py`) and then adds the multistep ledger. `pipeline.py` remains the internal engine and is included in `repro/scripts/`.
 
 ## When to use
 
-- The case supplies `dataset` (inline rows, CSV/TSV/JSON/Excel, or a read-only SQLite/SQL-dump database), **or** the current public `materials` mapping (`data`, `dictionary`, `workorder`), plus a data dictionary and an analysis/visualization task.
+- The case supplies `dataset` (inline rows, CSV/TSV/JSON/Excel, or a read-only SQLite database), a `data_dictionary`, and a visualization task.
 - The case supplies `figure_requests[]` (chart hint, `x`, `y`, `group`, `variables`, labels, units, error bars, fit, export specs), or only a natural-language `task_instruction`.
 - You need actual PDF + ≥300-dpi PNG + editable SVG, plotting tables, statistics, captions, lineage and a contract-complete `result.json`.
 - You need explicit handling of missing values, declared sentinels, duplicates, small samples, constant variables, excessive categories, unsupported formats, or missing CJK fonts.
@@ -46,7 +46,6 @@ Supported `dataset` forms:
 | JSON table | `{"rows": [...], "columns": [...]}` or a list of records |
 | Excel | `.xlsx` / `.xls` (requires `openpyxl`; `.xls` may require `xlrd`) |
 | Read-only SQLite | `"dataset": {"path": "concrete.sqlite", "table": "Concrete_Data"}` or `{"path": "...", "sql": "SELECT ..."}` |
-| Current `materials` | `"materials": {"data": "materials/iris.csv", "dictionary": "materials/dictionary.json", "workorder": "materials/task.md"}`; SQL text dumps are resolved as SQL material inputs |
 
 Relative paths are resolved against `case.json`'s directory, nearby `input/` ancestors, the working directory, and `/input`. If a path fails, the pipeline records every attempted path and reports an honest error; it never invents data.
 
@@ -61,10 +60,6 @@ The `data_dictionary` is authoritative for `label`, `type`, `unit`, `allowed_val
 # duplicate sensitivity and report-number trace. It auto-generates a deterministic
 # work order when figure_requests are missing.
 python3 -B /skills/weekly-skill/scripts/run_multistep.py \
-  --case /input/case.json --task /input/task.md --out /app/output
-
-# root convenience entry, equivalent to the command above
-python3 -B /skills/weekly-skill/run.py \
   --case /input/case.json --task /input/task.md --out /app/output
 ```
 
@@ -82,12 +77,7 @@ python3 -B /skills/weekly-skill/scripts/run_multistep.py \
 
 The suggested work order is a **proposal**, not evidence. The orchestrator records all assumptions. Do not blindly accept a variable/chart choice when the task text or dictionary clearly says otherwise.
 
-The public status vocabulary is `success`, `partial`, or `refused`, available as
-`result.json.public_status`, `result.json.status_text` and `result_full.json.status`.
-The exit code is `0` for `success`/`partial` and `1` for `refused`. For compatibility
-with the 6a scorer and the original interface, `result.json.status` is the detailed
-legacy object (`overall`, completed/unmet, multistep/self-check counts), duplicated in
-`status_detail`; `result_lean.json` is the compact current-interface sidecar.
+The exit code is `0` for `complete`, `partial`, or `empty` (the honest result is in `result.json`), and `1` for `input_error`. Read `result.json` rather than treating the exit code as the scientific status.
 
 ### 2. If explicit figure_requests are missing
 
@@ -141,9 +131,7 @@ All paths are relative to the output directory (`/app/output` by default in the 
 
 | Path | Contents |
 |---|---|
-| `result.json` | Legacy-compatible full result: every v1.0 field (status object, full report-number index, `output_manifest`, `report_content`) plus current aliases, `public_status`, contract value mapping and step evidence. |
-| `result_lean.json` | Compact current-interface sidecar: result-first contract values, step ledger and pointers; full number/lineage audit remains in `result_full.json`. |
-| `result_full.json` | Complete audit: full figure statistics, report-number index with row lineage, full hashes/manifest, raw step evidence, all native engine sections and public status. |
+| `result.json` | Contract-bound structured result: original `case_id` and `output_contract` fields, figure entries, per-figure stats, data-to-visual map, evidence map, status, anomalies, uncertainties, audit and reproducibility. |
 | `report.md` | Human-readable narrative: task, figures, captions, quality, evidence, limitations, work-order assumptions. |
 | `steps.json` | Eight-stage ledger: inputs, rules, result/row counts, artifacts, failures, recovery note, case_id, engine status. |
 | `field_mapping.json` / `field_mapping.csv` | Source-column ↔ dictionary label/type/unit mapping; unmatched source columns, unused dictionary fields, continuous-field unit gaps. |
@@ -171,7 +159,7 @@ All paths are relative to the output directory (`/app/output` by default in the 
 | `tables/statistics.json` | Structured statistics for downstream use. |
 | `repro/scripts/`, `repro/case.json`, `repro/REPRODUCE.md` | Self-contained replay bundle from the frozen snapshot. |
 | `reproducibility.json` | Second full-chain run results and deterministic-artifact hash comparison. |
-| `output_manifest` (inside `result.json` and `result_full.json`) | Per-file byte size and SHA-256 for delivered artifacts; the external `manifest.json` also records the final result files. |
+| `output_manifest` (inside `result.json`) | Per-file byte size and SHA-256 for delivered artifacts. |
 
 ## Multistep contract
 
@@ -232,7 +220,7 @@ such; the Skill does not fill the gap with invented content.
 
 ## Agent workflow after the run
 
-1. **Check the honesty signal first.** Open `result.json`: read `status` (`success|partial|refused`) and `status_detail.overall`/`status_detail.unmet`, then `figures.*.status`, `format_gaps`, `reproducibility`, and `multistep_validation`. Do not describe a `partial`/`refused` result as complete.
+1. **Check the honesty signal first.** Open `result.json` and read `status.overall`, `status.unmet`, `figures.*.status`, `format_gaps`, `reproducibility`, and `multistep_validation`. Do not describe a `partial` or `input_error` result as complete.
 2. **Review the multistep ledger.** Read `steps.json`: are all eight stages present, which failed, what were the row effects, and do the artifacts exist? Read `field_mapping.json` for unmatched fields and undeclared units; read `cleaning_sensitivity.json` for the duplicate policy. A complete figure chain with an unreported field-mapping gap is not complete.
 3. **Visually inspect the actual PNGs** (and PDF/SVG if needed): look for clipped labels, overlapping legends, boxes/garbled Chinese, missing units, wrong series colours, misleading axes, blank panels, or plots that do not answer the case question. Pixel/DPI checks do not substitute for this review.
 4. **Check chart semantics against the task and dictionary.** The figures must answer the actual `task_instruction`; the Skill must not substitute a canned answer based on dataset name.
@@ -267,7 +255,7 @@ It demonstrates the full chain: a treatment comparison (mean bar + SD + raw poin
 
 ## Maintainer notes
 
-- Version: `1.2.0`.
+- Version: `1.0.0`.
 - The Skill is intentionally data-independent: it contains no UCI Concrete/Iris/Wine observations, no precomputed answers and no hidden-case scores. All figures and statistics must be regenerated from the case at runtime.
 - Additions should preserve: no-imputation / no-silent-outlier-removal, dynamic output-contract binding, the three core export formats, numeric verification, the second full-chain reproducibility run, the step ledger, field mapping, duplicate sensitivity and report-number trace.
 - `suggest_workorder.py` is deterministic; if you change its keyword routing, update `workorder_assumptions` and the regression test documentation.

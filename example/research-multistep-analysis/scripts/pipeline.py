@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""End-to-end pipeline for the research-data-visualization Skill.
+"""End-to-end pipeline for the research-multistep-analysis Skill.
 
 Usage:
   python3 -B /skills/weekly-skill/scripts/pipeline.py \
@@ -39,7 +39,7 @@ if str(HERE) not in sys.path:
 
 import sci_viz_core as core
 
-SKILL_VERSION = "1.2.0"
+SKILL_VERSION = "1.0.0"
 
 try:
     import matplotlib
@@ -368,7 +368,7 @@ def write_report(case: Mapping, bundle: core.DataBundle, entries: list[dict], ou
     zh = language == "zh"
     lines: list[str] = []
     title = case.get("title") or case.get("title_zh") or core.case_id_of(case)
-    lines.append(f"# {'科研数据可视化结果报告' if zh else 'Research data visualization report'}\n")
+    lines.append(f"# {'科研多步骤数据分析报告' if zh else 'Multistep research data analysis report'}\n")
     lines.append(f"- **{'Case ID' if not zh else '案例 ID'}**: `{core.case_id_of(case)}`")
     lines.append(f"- **{'Dataset' if not zh else '数据集'}**: {source_info.get('dataset_name') or source_info.get('path') or source_info.get('kind')}")
     lines.append(f"- **{'Input shape' if not zh else '数据规模'}**: {source_info.get('n_rows')} rows × {source_info.get('n_columns')} columns")
@@ -520,8 +520,7 @@ def _repro_files(out: Path) -> list[Path]:
     # Exclude result/report/evidence/source/repro from deterministic comparison.
     return sorted(
         [p for p in files if p.name not in {"result.json", "report.md", "reproducibility.json", "error.json",
-                                             "case_snapshot.json", "source_meta.json", "task.md",
-                                             "figure_caption.md"}],
+                                             "case_snapshot.json", "source_meta.json", "task.md"}],
         key=lambda p: str(p.relative_to(out.resolve())),
     )
 
@@ -543,14 +542,10 @@ def write_reproduction_case(case: Mapping, work: Mapping, requests: Sequence[Map
         repro_dataset["name"] = original_dataset.get("name")
     repro_case["dataset"] = repro_dataset
     repro_case["figure_requests"] = list(requests)
-    # The frozen snapshot and resolved dictionary/work order are self-contained;
-    # do not depend on the original materials directory at replay time.
-    for material_key in ("materials", "inputs", "material"):
-        repro_case.pop(material_key, None)
     # Keep the original output contract, data dictionary, venue, task fields and source.
     if work.get("workorder_assumptions"):
         repro_case["workorder_assumptions"] = list(work["workorder_assumptions"])
-    if task_text:
+    if task_text and not repro_case.get("task_instruction"):
         repro_case["task_instruction"] = task_text
     core.write_json(repro_dir / "case.json", repro_case)
     # Copy the actual scripts so the output can be re-run even if the skill folder is read-only/moved.
@@ -720,128 +715,6 @@ def _status_from(entries: list[dict], contract_bindings: Mapping, repro: Mapping
     return {"overall": overall, "completed": completed, "unmet": unmet, "notes": notes}
 
 
-def _write_contract_support_files(out: Path, bundle: core.DataBundle, entries: list[dict],
-                                  stats: Mapping, anomalies: list[dict], uncertainties: list[dict],
-                                  quality: Mapping) -> dict:
-    """Emit the artifact files named by the current output-contract interface.
-
-    The older case interface referenced headings/sections; the current public
-    interface names concrete files (`figure`, `plotting_code`, `data_summary`,
-    `clean_table`, `quality_checks`, `caption`). Provide those artifacts as
-    actual files and bind them to the original contract fields rather than
-    returning a section object under a path-shaped field.
-    """
-    clean_entries = [e for e in entries if e.get("status") == "delivered"]
-    first = clean_entries[0] if clean_entries else {}
-    files = first.get("files") or {}
-    figure_path = files.get("png") or ""
-    vector_path = files.get("pdf") or files.get("svg") or ""
-
-    descriptive = list((stats or {}).get("descriptive") or [])
-    summary_path = out / "data_summary.csv"
-    summary_columns = ["column", "label", "unit", "n", "n_missing", "mean", "sd", "se",
-                       "ci95_lower", "ci95_upper", "median", "q1", "q3", "min", "max",
-                       "iqr", "n_outliers_iqr"]
-    if descriptive:
-        pd.DataFrame(descriptive).reindex(columns=[c for c in summary_columns
-                                                   if c in (descriptive[0] or {})]).to_csv(
-            summary_path, index=False, encoding="utf-8")
-    else:
-        pd.DataFrame(columns=summary_columns).to_csv(summary_path, index=False, encoding="utf-8")
-
-    checks = []
-    for e in entries:
-        qa = e.get("qa") or {}
-        checks.append({
-            "figure_id": e.get("figure_id"),
-            "status": e.get("status"),
-            "chart_type": e.get("chart_type"),
-            "qa_passed": qa.get("passed"),
-            "formats": qa.get("formats"),
-            "verification": e.get("verification"),
-            "format_gaps": e.get("format_gaps") or [],
-        })
-    quality_checks = {
-        "schema_version": "research-data-visualization-quality/v1",
-        "case_id": core.case_id_of(bundle.case),
-        "all_figures_delivered": bool(clean_entries) and all(e.get("status") == "delivered" for e in entries),
-        "checks": checks,
-        "exceptions": anomalies,
-        "uncertainties": uncertainties,
-    }
-    core.write_json(out / "quality_checks.json", quality_checks)
-    core.write_json(out / "change_records.json", {
-        "schema_version": "research-data-visualization-changes/v1",
-        "case_id": core.case_id_of(bundle.case),
-        "anomalies": anomalies,
-        "uncertainties": uncertainties,
-        "duplicate_rule": (quality or {}).get("duplicate_rule"),
-        "missing_rule": (quality or {}).get("missing_rule"),
-        "outlier_rule": (quality or {}).get("outlier_rule"),
-        "source": "evidence/cleaning_rules.json; evidence/input_resolution.json",
-    })
-    # Canonical aliases used by the public examples; also retain the native files.
-    try:
-        if (out / "captions.md").is_file():
-            shutil.copyfile(out / "captions.md", out / "figure_caption.md")
-        if (out / "cleaned_data.csv").is_file():
-            clean = pd.read_csv(out / "cleaned_data.csv")
-            if "source_line" not in clean.columns:
-                if "__source_row__" in clean.columns:
-                    clean.insert(0, "source_line", pd.to_numeric(clean["__source_row__"], errors="coerce") + 1)
-                else:
-                    clean.insert(0, "source_line", range(2, len(clean) + 2))
-            clean.to_csv(out / "data_table_clean.csv", index=False, encoding="utf-8")
-    except Exception:
-        pass
-    # A rerunnable wrapper: the heavy lifting remains in the copied repro scripts.
-    plot_script = out / "plot_script.py"
-    plot_script.write_text(
-        "#!/usr/bin/env python3\n"
-        '"""Reproduce this delivery from the frozen snapshot (no network/model calls)."""\n'
-        "from pathlib import Path\n"
-        "import subprocess, sys\n"
-        "HERE = Path(__file__).resolve().parent\n"
-        "cmd = [sys.executable, '-B', str(HERE / 'repro' / 'scripts' / 'pipeline.py'),\n"
-        "       '--case', str(HERE / 'repro' / 'case.json'), '--out', str(HERE / 'plot_rerun'),\n"
-        "       '--no-repro']\n"
-        "raise SystemExit(subprocess.call(cmd))\n",
-        encoding="utf-8",
-    )
-    reproduce = out / "reproduce.sh"
-    reproduce.write_text(
-        "#!/usr/bin/env bash\n"
-        "set -euo pipefail\n"
-        'DIR="$(cd "$(dirname "$0")" && pwd)"\n'
-        'python3 -B "$DIR/repro/scripts/pipeline.py" --case "$DIR/repro/case.json" '
-        '--out "$DIR/repro-run" --no-repro\n',
-        encoding="utf-8",
-    )
-    rationale = []
-    for e in entries:
-        rationale.append({
-            "figure_id": e.get("figure_id"),
-            "chart_type": e.get("chart_type"),
-            "reason": e.get("chart_reason"),
-            "rejected_alternatives": e.get("rejected_alternatives") or [],
-            "assumptions": e.get("assumptions") or [],
-            "n_input": e.get("n_input"),
-            "n_used": e.get("n_used"),
-            "n_excluded": e.get("n_excluded"),
-        })
-    return {
-        "figure_path": figure_path,
-        "figure_vector_path": vector_path,
-        "plotting_code_path": "plot_script.py",
-        "caption_path": "figure_caption.md",
-        "data_summary_path": "data_summary.csv",
-        "clean_table_path": "data_table_clean.csv",
-        "quality_checks_path": "quality_checks.json",
-        "change_records_path": "change_records.json",
-        "chart_selection_rationale": rationale,
-    }
-
-
 def _build_payload(case: Mapping, bundle: core.DataBundle, entries: list[dict], final_requests: Sequence[Mapping],
                    table_paths: Mapping[str, str], stats: Mapping, out: Path, language: str,
                    source_evidence: Mapping, workorder_assumptions: Sequence[str],
@@ -852,59 +725,20 @@ def _build_payload(case: Mapping, bundle: core.DataBundle, entries: list[dict], 
     requested = len(final_requests)
     # Case-level anomalies.
     anomalies = []
-    source_file = bundle.provenance.get("resolved_path") or bundle.provenance.get("path") or "input"
-    source_kind = str(bundle.provenance.get("kind") or "").casefold()
-    is_text_table = source_kind in ("csv", "tsv", "txt", "data", "dat")
-
-    def located(mask: Any) -> dict:
-        try:
-            rows = sorted({int(i) + 1 for i in bundle.df.index[mask] if not pd.isna(i)})[:20]
-        except Exception:
-            rows = []
-        if not rows:
-            return {}
-        row = rows[0]
-        if is_text_table:
-            locator = f"{source_file}:{row + 1}"
-        else:
-            locator = f"{source_file}:row {row}"
-        return {"locator": locator, "note": f"first of {len(rows)} matching row(s); source rows {rows[:10]}"}
-
     for col, q in quality.get("columns", {}).items():
         if (q.get("parsed_missing") or 0) > 0:
-            item = {"type": "missing_or_invalid", "column": col,
-                    "count": q.get("parsed_missing"), "detail": {
-                        "raw_missing": q.get("raw_missing"), "sentinel_removed": q.get("sentinel_removed"),
-                        "invalid_numeric": q.get("invalid_numeric"), "nonfinite": q.get("nonfinite")}}
-            if col in bundle.df.columns:
-                evidence = located(bundle.df[col].isna())
-                if evidence:
-                    item["evidence"] = evidence
-            anomalies.append(item)
+            anomalies.append({"type": "missing_or_invalid", "column": col,
+                              "count": q.get("parsed_missing"), "detail": {
+                                  "raw_missing": q.get("raw_missing"), "sentinel_removed": q.get("sentinel_removed"),
+                                  "invalid_numeric": q.get("invalid_numeric"), "nonfinite": q.get("nonfinite")}})
     if quality.get("duplicate_rows"):
-        item = {"type": "duplicate_rows", "count": quality.get("duplicate_rows"),
-                "action": "retained and counted; not silently removed"}
-        try:
-            mask = bundle.raw.duplicated(keep=False)
-            evidence = located(mask)
-            if evidence:
-                item["evidence"] = evidence
-        except Exception:
-            pass
-        anomalies.append(item)
+        anomalies.append({"type": "duplicate_rows", "count": quality.get("duplicate_rows"),
+                          "action": "retained and counted; not silently removed"})
     for col in quality.get("constant_columns", []):
         anomalies.append({"type": "constant_column", "column": col, "action": "retained; correlation/fit undefined if used"})
     for col, info in bundle.columns.items():
         for value in (quality["columns"].get(col, {}).get("allowed_violations") or []):
-            item = {"type": "value_outside_declared_allowed_values", "column": col, "value": value}
-            try:
-                mask = bundle.raw[col].astype(str) == str(value)
-                evidence = located(mask)
-                if evidence:
-                    item["evidence"] = evidence
-            except Exception:
-                pass
-            anomalies.append(item)
+            anomalies.append({"type": "value_outside_declared_allowed_values", "column": col, "value": value})
     for e in entries:
         for gap in e.get("format_gaps", []):
             if not gap.get("in_scope"):
@@ -976,9 +810,6 @@ def _build_payload(case: Mapping, bundle: core.DataBundle, entries: list[dict], 
                      "files": e.get("files"), "caption": e.get("caption")} for e in entries],
         "work_order_assumptions": list(workorder_assumptions),
     }
-    contract_support = _write_contract_support_files(
-        out, bundle, entries, stats, anomalies, uncertainties, quality
-    )
     payload = {
         "case_id": core.case_id_of(case),
         "skill": {"name": core.SKILL_NAME, "version": SKILL_VERSION},
@@ -1055,19 +886,6 @@ def _build_payload(case: Mapping, bundle: core.DataBundle, entries: list[dict], 
         ],
         "workorder_assumptions": list(workorder_assumptions),
         "source": {"provenance": bundle.provenance, "evidence": source_evidence},
-        "figure_path": contract_support.get("figure_path"),
-        "figure_vector_path": contract_support.get("figure_vector_path"),
-        "plotting_code_path": contract_support.get("plotting_code_path"),
-        "caption_path": contract_support.get("caption_path"),
-        "data_summary_path": contract_support.get("data_summary_path"),
-        "clean_table_path": contract_support.get("clean_table_path"),
-        "quality_checks_path": contract_support.get("quality_checks_path"),
-        "change_records_path": contract_support.get("change_records_path"),
-        "chart_selection_rationale": contract_support.get("chart_selection_rationale") or [],
-        "exceptions": anomalies,
-        "change_records": contract_support.get("change_records_path"),
-        "sources": evidence_map,
-        "uncertainty": uncertainties,
     }
     # Attach initial contract bindings (stable contract). Final status will be recomputed.
     payload["report"] = "report.md"
@@ -1088,244 +906,6 @@ def _finalize_contract(case: Mapping, payload: dict, entries: list[dict], repro:
                 result[key] = result["status"]
     result["contract_bindings"] = bindings
     return result
-
-
-def _public_status_text(overall: Any) -> str:
-    return {
-        "complete": "success",
-        "partial": "partial",
-        "empty": "refused",
-        "input_error": "refused",
-        "failed": "refused",
-        "success": "success",
-        "refused": "refused",
-    }.get(str(overall or "").casefold(), "partial")
-
-
-def _normalize_result_for_write(case: Mapping, result: dict) -> dict:
-    """Expose the current public status and contract value shapes.
-
-    The interface contract names `status: success|partial|refused` and names
-    concrete artifact paths. Older cases used a `状态说明` object and section
-    objects. Keep the detailed status under `status_detail` and fill contract
-    fields with real artifact paths/values; retain the original requirement
-    text under `contract_requirements`.
-    """
-    status_obj = result.get("status")
-    if isinstance(status_obj, Mapping):
-        overall = status_obj.get("overall")
-        result["status_detail"] = dict(status_obj)
-    else:
-        overall = status_obj
-        existing = result.get("status_detail")
-        result["status_detail"] = dict(existing) if isinstance(existing, Mapping) else {
-            "overall": overall, "completed": [], "unmet": [], "notes": []
-        }
-    text = _public_status_text(overall)
-    result["status"] = text
-    contract = core.output_contract_of(case)
-    if contract:
-        for key in contract:
-            if str(key).casefold() in ("status", "state", "运行状态"):
-                result[key] = text
-        result["output_contract"] = {str(k): result.get(str(k)) for k in contract}
-        result["contract_requirements"] = dict(contract)
-    return result
-
-
-def _lean_result(case: Mapping, full: dict, out: Path | None = None) -> dict:
-    """Write a small, result-first result.json; keep the full audit separately.
-
-    The scoring interface reads result.json first. The previous format could
-    grow to >200 KB on multi-figure cases because figures, analysis,
-    evidence_map and output_contract duplicated each other. Keep the primary
-    contract/artifacts/status plus compact figure summaries here and retain
-    the full row-level/QA audit in result_full.json.
-    """
-    contract = core.output_contract_of(case)
-    analysis_full = full.get("analysis") or {}
-    stats_full = analysis_full.get("statistics") or {}
-    figs_full = full.get("figures") or {}
-
-    def compact_figure(e: dict) -> dict:
-        qa = e.get("qa") or {}
-        verification = e.get("verification") or {}
-        return {
-            "figure_id": e.get("figure_id"),
-            "status": e.get("status"),
-            "purpose": e.get("purpose"),
-            "chart_type": e.get("chart_type"),
-            "chart_reason": e.get("chart_reason"),
-            "rejected_alternatives": e.get("rejected_alternatives") or [],
-            "assumptions": e.get("assumptions") or [],
-            "n_input": e.get("n_input"),
-            "n_used": e.get("n_used"),
-            "n_excluded": e.get("n_excluded"),
-            "files": e.get("files") or {},
-            "format_gaps": e.get("format_gaps") or [],
-            "qa": {"passed": qa.get("passed")},
-            "verification": {"passed": verification.get("passed", True)},
-            "caption": e.get("caption"),
-            "data_to_visual_map": e.get("data_to_visual_map") or [],
-        }
-
-    analysis_lean = {
-        "input": analysis_full.get("input"),
-        "data_quality": analysis_full.get("data_quality"),
-        "statistics": {
-            "descriptive": stats_full.get("descriptive") or [],
-            # Full correlations/group tests remain in tables/ and result_full.json.
-            "correlations_count": len(stats_full.get("correlations") or []),
-            "group_tests_count": len(stats_full.get("group_tests") or []),
-        },
-        "figures": [compact_figure(e) for e in (figs_full.get("figures") or [])],
-        "work_order_assumptions": analysis_full.get("work_order_assumptions") or [],
-    }
-    figure_summary = {
-        "n_requested": figs_full.get("n_requested"),
-        "n_delivered": figs_full.get("n_delivered"),
-        "n_failed": figs_full.get("n_failed"),
-        "figures": [compact_figure(e) for e in (figs_full.get("figures") or [])],
-    }
-    artifacts = {
-        "figure": full.get("figure_path"),
-        "figure_pdf": full.get("figure_vector_path"),
-        "plotting_code": full.get("plotting_code_path"),
-        "caption": full.get("caption_path"),
-        "data_summary": full.get("data_summary_path"),
-        "clean_table": full.get("clean_table_path"),
-        "quality_checks": full.get("quality_checks_path"),
-        "change_records": full.get("change_records_path"),
-        "report": "report.md",
-        "result_full": "result_full.json",
-    }
-    status_detail = full.get("status_detail") if isinstance(full.get("status_detail"), Mapping) else full.get("status")
-    lean = {
-        "schema_version": full.get("schema_version"),
-        "case_id": full.get("case_id"),
-        "title": full.get("title"),
-        "skill": full.get("skill"),
-        "generated_at": full.get("generated_at"),
-        "status": full.get("status"),
-        "status_detail": status_detail,
-        "output_contract": {},
-        "contract_requirements": full.get("contract_requirements"),
-        "contract_bindings": full.get("contract_bindings"),
-        "artifacts": artifacts,
-        "figures": figure_summary,
-        "data_to_visual_map": full.get("data_to_visual_map") or [],
-        "analysis": analysis_lean,
-        "data_quality": full.get("data_quality") or {},
-        "tables": full.get("tables") or {},
-        "evidence_map": full.get("evidence_map") or {},
-        "caption": full.get("caption_path"),
-        "captions": full.get("captions") or [],
-        "exceptions": full.get("exceptions") or full.get("anomalies") or [],
-        "anomalies": full.get("anomalies") or [],
-        "uncertainty": full.get("uncertainty") or full.get("uncertainties") or [],
-        "uncertainties": full.get("uncertainties") or [],
-        "limitations": full.get("limitations") or [],
-        "baseline_comparison": full.get("baseline_comparison") or [],
-        "reproducibility": full.get("reproducibility") or {},
-        "output_manifest": full.get("output_manifest") or {},
-        "workorder_assumptions": full.get("workorder_assumptions") or [],
-        "sources": full.get("sources") or {},
-        "source": full.get("source") or {},
-        "run_state": {
-            "pipeline": "classify -> bounded preparation -> draw -> verify -> contract prefill",
-            "status": full.get("status"),
-            "reproducibility_passed": (full.get("reproducibility") or {}).get("passed"),
-            "finished_at": full.get("generated_at"),
-            "result_full": "result_full.json",
-        },
-        "result_full": "result_full.json",
-    }
-    # Current top-style contract fields are paths/lists, not duplicated prose.
-    for key in ("figure_path", "figure_vector_path", "plotting_code_path", "caption_path",
-                "data_summary_path", "clean_table_path", "quality_checks_path",
-                "change_records_path", "chart_selection_rationale",
-                "figure", "figure_vector", "plotting_code", "caption", "data_summary",
-                "clean_table", "quality_checks", "chart_selection_rationale",
-                "exceptions", "status"):
-        if key in full:
-            lean[key] = full[key]
-    # Contract fields receive compact values, not a full duplicate of the audit.
-    for key in contract:
-        if key in lean:
-            lean[key] = lean[key]
-        elif key in full:
-            lean[key] = full[key]
-    lean["output_contract"] = {str(k): lean.get(str(k)) for k in contract}
-    # If the case uses the current public output-contract interface (singular
-    # figure/artifact paths and success|partial|refused status), expose an
-    # intentionally lean result-first document. The full audit remains in
-    # result_full.json; this mirrors the high-signal shape that the public
-    # examples/other high-scoring agents use.
-    top_contract_keys = {
-        "figure", "figure_vector", "plotting_code", "caption", "data_summary",
-        "clean_table", "quality_checks", "chart_selection_rationale",
-        "exceptions", "status",
-    }
-    contract_keys = {str(k) for k in contract}
-    if not contract or (contract_keys & top_contract_keys):
-        ev = full.get("evidence_map") or {}
-        dataset = ev.get("dataset") if isinstance(ev.get("dataset"), Mapping) else {}
-        compact_sources = {
-            "case_id": full.get("case_id"),
-            "input": dataset.get("resolved_path") or dataset.get("path"),
-            "input_dir": (str(Path(ev.get("input_case")).parent)
-                          if ev.get("input_case") else None),
-            "data_material": dataset.get("resolved_path") or dataset.get("path"),
-            "dictionary_material": (
-                (dataset.get("materials") or {}).get("dictionary")
-                if isinstance(dataset.get("materials"), Mapping) else None
-            ),
-            "input_kind": dataset.get("kind") or dataset.get("source_kind"),
-            "table": dataset.get("table"),
-            "query": dataset.get("query"),
-            "source_sha256": dataset.get("sha256") or dataset.get("source_sha256"),
-            "source_snapshot": ev.get("source_snapshot"),
-            "cleaned_data": ev.get("cleaned_data"),
-            "reproduction": ev.get("reproduction"),
-            "result_full": "result_full.json",
-        }
-        keep = {
-            "schema_version", "case_id", "title", "skill", "generated_at",
-            "status", "status_detail", "output_contract", "artifacts",
-            "analysis", "exceptions", "uncertainty", "change_records",
-            "run_state", "sources", "reproducibility", "result_full",
-            "limitations",
-        } | contract_keys | {
-            "figure", "figure_vector", "plotting_code", "caption",
-            "data_summary", "clean_table", "quality_checks",
-            "chart_selection_rationale", "exceptions", "status",
-        }
-        top_lean = {k: v for k, v in lean.items() if k in keep}
-        top_lean["sources"] = compact_sources
-        change_records = full.get("change_records")
-        if out is not None:
-            try:
-                change_records = core.read_json(out / "change_records.json")
-                if isinstance(change_records, Mapping):
-                    change_records = [
-                        {"action": a.get("type"), "column": a.get("column"),
-                         "count": a.get("count"), "note": a.get("action"),
-                         "evidence": a.get("evidence")}
-                        for a in (change_records.get("anomalies") or [])
-                    ]
-            except Exception:
-                pass
-        top_lean["change_records"] = change_records
-        if isinstance(top_lean.get("run_state"), Mapping):
-            top_lean["run_state"] = dict(top_lean["run_state"])
-            top_lean["run_state"]["result_written_at"] = full.get("generated_at")
-        top_lean["output_contract"] = {
-            str(k): (top_lean.get(str(k)) if str(k) in top_lean else full.get(str(k)))
-            for k in contract
-        }
-        top_lean["result_full"] = "result_full.json"
-        return top_lean
-    return lean
 
 
 # --------------------------------------------------------------------------------------
@@ -1350,15 +930,6 @@ def run_case(case_path: Path, task_path: str | None, out: Path, no_repro: bool =
     try:
         bundle = core.build_data_bundle(case, case_abs.parent, task_text=task_text, case_path=str(case_abs))
         bundle.case["_input_path"] = str(case_abs)
-        # Materials may carry the dictionary and work order. Use the
-        # resolved bundle for language, planning and reporting, not only
-        # the top-level case fields that older inputs supplied.
-        task_text = bundle.task_text or task_text
-        language = "zh" if (
-            core.is_cjk(task_text)
-            or any(core.is_cjk(str(v)) for v in (bundle.dictionary or {}).values())
-            or any(core.is_cjk(str(v)) for v in (case.get("data_dictionary") or {}).values())
-        ) else "en"
     except Exception as exc:
         result = {
             "case_id": core.case_id_of(case), "skill": {"name": core.SKILL_NAME, "version": SKILL_VERSION},
@@ -1374,7 +945,6 @@ def run_case(case_path: Path, task_path: str | None, out: Path, no_repro: bool =
         }
         if core.output_contract_of(case):
             result["output_contract"] = core.output_contract_of(case)
-        _normalize_result_for_write(case, result)
         core.write_json(out / "result.json", result)
         (out / "report.md").write_text(
             "# Input error\n\n" + (f"Case `{core.case_id_of(case)}` could not be analysed.\n\n" if not core.is_cjk(task_text) else f"案例 `{core.case_id_of(case)}` 无法分析。\n\n")
@@ -1481,7 +1051,7 @@ def run_case(case_path: Path, task_path: str | None, out: Path, no_repro: bool =
     # File manifest for result integrity.
     manifest = {}
     for p in sorted(out.rglob("*")):
-        if p.is_file() and p.name not in ("result.json", "result_full.json", "progress.json") and not p.name.endswith(".log"):
+        if p.is_file() and p.name not in ("result.json", "progress.json"):
             rel = str(p.relative_to(out))
             try:
                 manifest[rel] = {"bytes": p.stat().st_size, "sha256": core.sha256_file(p)}
@@ -1497,24 +1067,20 @@ def run_case(case_path: Path, task_path: str | None, out: Path, no_repro: bool =
             "mismatches": repro.get("mismatches", []),
         }
         result["evidence_map"]["output_manifest"] = "result.json#output_manifest"
-    _normalize_result_for_write(case, result)
-    result["result_full"] = "result_full.json"
-    core.write_json(out / "result_full.json", result)
-    core.write_json(out / "result.json", _lean_result(case, result, out))
-    final_status = result.get("status_detail") if isinstance(result.get("status_detail"), Mapping) else {}
+    core.write_json(out / "result.json", result)
     summary = {
-        "ok": final_status.get("overall") in ("complete", "partial"),
-        "status": final_status.get("overall") or result.get("status"),
+        "ok": result.get("status", {}).get("overall") in ("complete", "partial"),
+        "status": result.get("status", {}).get("overall"),
         "case_id": core.case_id_of(case),
         "out": str(out.resolve()),
         "figures_requested": len(final_requests),
         "figures_delivered": sum(1 for e in entries if e.get("status") == "delivered"),
         "reproducibility_passed": repro.get("passed"),
         "elapsed_seconds": round(time.time() - started, 2),
-        "unmet": final_status.get("unmet"),
+        "unmet": result.get("status", {}).get("unmet"),
     }
     print(json.dumps(core.to_jsonable(summary), ensure_ascii=False, indent=1))
-    return 0 if final_status.get("overall") in ("complete", "partial") else 1
+    return 0 if result.get("status", {}).get("overall") in ("complete", "partial") else 1
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -1558,11 +1124,6 @@ def main(argv: Sequence[str] | None = None) -> int:
             "status": {"overall": "partial", "completed": [], "unmet": [{"item": "pipeline", "reason": f"{type(exc).__name__}: {exc}"}], "notes": []},
             "error": {"type": type(exc).__name__, "message": str(exc), "traceback": traceback.format_exc()[-4000:]},
         }
-        try:
-            fallback_case = core.load_case(case_path) if case_path.is_file() else {}
-            _normalize_result_for_write(fallback_case, fallback)
-        except Exception:
-            pass
         core.write_json(out / "result.json", fallback)
         (out / "report.md").write_text("# Pipeline failure\n\n" + traceback.format_exc() + "\n", encoding="utf-8")
         print(json.dumps({"ok": False, "error": str(exc)}, ensure_ascii=False))

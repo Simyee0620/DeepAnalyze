@@ -59,68 +59,6 @@ def _write_text(path: Path, text: str) -> None:
     path.write_text(text, encoding="utf-8", newline="\n")
 
 
-def _public_status(overall: Any) -> str:
-    return {
-        "complete": "success", "success": "success",
-        "partial": "partial",
-        "empty": "refused", "input_error": "refused", "failed": "refused",
-        "refused": "refused",
-    }.get(str(overall or "").casefold(), "partial")
-
-
-def _status_label(public: str) -> str:
-    return {"success": "complete", "partial": "partial",
-            "refused": "refused"}.get(public, "partial")
-
-
-def _multistep_lean(full: Mapping) -> dict:
-    """A result-first view; full row/number/trace audit stays in result_full.json."""
-    lean = dict(full)
-    rn = full.get("report_numbers")
-    if isinstance(rn, Mapping):
-        lean["report_numbers"] = {
-            "path": "report_numbers.json",
-            "entry_count": rn.get("entry_count"),
-            "source_files_count": len(rn.get("source_files") or {}),
-            "row_lineage_policy": rn.get("row_lineage_policy"),
-            "note": "Per-number pointers and row lineage are in report_numbers.json; the full index is in result_full.json.",
-        }
-    lean["report_content_path"] = "report.md"
-    lean.pop("report_content", None)
-    lean.pop("output_manifest", None)
-    lean["result_full"] = "result_full.json"
-    return lean
-
-
-def _write_skeleton(case_path: Path, out: Path) -> None:
-    """Best-effort partial result before the engine starts.
-
-    A crash, timeout or missing dependency then still leaves the input identity
-    and declared contract visible instead of an empty output directory.
-    """
-    try:
-        case = core.load_case(case_path)
-        contract = core.output_contract_of(case)
-        _write_json(out / "result.json", {
-            "schema_version": "multistep-result/v1",
-            "case_id": core.case_id_of(case),
-            "title": case.get("title") or case.get("title_zh"),
-            "status": "partial",
-            "status_label": "partial",
-            "status_detail": {
-                "overall": "partial", "completed": [],
-                "unmet": [{"item": "pipeline", "reason": "analysis pipeline is running or was interrupted"}],
-                "notes": ["Skeleton written before engine execution."],
-            },
-            "output_contract": {},
-            "contract_requirements": dict(contract) if contract else {},
-            "result_full": "result_full.json",
-            "steps": {"schema_version": "multistep-steps/v1", "steps": [], "pending": True},
-        })
-    except Exception:
-        pass
-
-
 def _sha(path: Path) -> str | None:
     try:
         h = hashlib.sha256()
@@ -1157,18 +1095,13 @@ def _initial_report_content(out: Path) -> str:
 
 def enhance(case_path: Path, task_path: str | None, out: Path) -> int:
     case = core.load_case(case_path)
-    result_path = out / "result_full.json" if (out / "result_full.json").is_file() else out / "result.json"
+    result_path = out / "result.json"
     result = _read_json(result_path)
     if not isinstance(result, dict):
         print(json.dumps({"ok": False, "error": "engine did not write result.json"}, ensure_ascii=False))
         return 1
     if not result.get("title"):
         result["title"] = case.get("title") or case.get("title_zh")
-    # The v1.2 engine exposes a public status string and retains the detailed
-    # status object under status_detail. The multistep checks use the detailed
-    # object; restore it locally and convert back at the publication step.
-    if isinstance(result.get("status_detail"), Mapping):
-        result["status"] = dict(result["status_detail"])
     if (result.get("data_quality") or {}).get("n_rows") == 0 and (result.get("status") or {}).get("overall") != "input_error":
         if isinstance(result.get("status"), dict):
             result["status"]["overall"] = "empty"
@@ -1308,48 +1241,14 @@ def enhance(case_path: Path, task_path: str | None, out: Path) -> int:
     except Exception:
         pass
     # 6) Final internal manifest and external manifest.
-    # The full result cannot contain its own post-conversion hash. Keep result
-    # files out of the in-result manifest; the external manifest.json records
-    # result.json/result_full.json after they are final.
-    manifest = _manifest_dict(out, exclude=("result.json", "result_full.json", "manifest.json", "progress.json"))
+    manifest = _manifest_dict(out, exclude=("result.json", "manifest.json", "progress.json"))
     bound["output_manifest"] = manifest
     ev = bound.get("evidence_map")
     if isinstance(ev, dict):
         ev["output_manifest"] = "result.json#output_manifest"
         ev["manifest"] = "manifest.json"
     bound = _rebind_contract(case, bound)
-    contract = core.output_contract_of(case)
-    if contract:
-        bound["contract_requirements"] = dict(contract)
-        bound["output_contract"] = {str(k): bound.get(str(k)) for k in contract}
-    final_detail = bound.get("status") if isinstance(bound.get("status"), dict) else {
-        "overall": "partial", "completed": [], "unmet": [], "notes": [],
-    }
-    public = _public_status(final_detail.get("overall"))
-    full = dict(bound)
-    full["status_detail"] = final_detail
-    full["status"] = public
-    full["status_label"] = _status_label(public)
-    full["result_full"] = "result_full.json"
-    _write_json(out / "result_full.json", full)
-    # The official 6a scorer reads the legacy full result shape. Publish that
-    # as result.json (all v1.0 fields: status object, full report index,
-    # output_manifest, report_content) and keep the current-interface lean view
-    # in a sidecar. This preserves the fields that v1.1 had removed.
-    legacy = dict(full)
-    legacy["status"] = final_detail
-    legacy["status_detail"] = final_detail
-    legacy["status_label"] = full["status_label"]
-    legacy["public_status"] = public
-    legacy["status_text"] = public
-    contract_req = core.output_contract_of(case)
-    if contract_req:
-        legacy["contract_requirements"] = dict(contract_req)
-        legacy["output_contract_values"] = full.get("output_contract")
-        legacy["output_contract"] = dict(contract_req)
-    legacy["result_lean"] = "result_lean.json"
-    _write_json(out / "result.json", legacy)
-    _write_json(out / "result_lean.json", _multistep_lean(full))
+    _write_json(out / "result.json", bound)
     external = {
         "schema_version": "multistep-manifest/v1",
         "case_id": bound.get("case_id"),
@@ -1358,16 +1257,15 @@ def enhance(case_path: Path, task_path: str | None, out: Path) -> int:
     }
     _write_json(out / "manifest.json", external)
     print(json.dumps({
-        "ok": public in ("success", "partial"),
-        "status": public,
-        "status_label": _status_label(public),
+        "ok": bound.get("status", {}).get("overall") in ("complete", "partial", "empty"),
+        "status": bound.get("status", {}).get("overall"),
         "case_id": bound.get("case_id"),
         "steps_completed": len(steps_obj.get("completed_steps") or []),
         "steps_failed": steps_obj.get("failed_steps"),
         "report_numbers": report_numbers.get("entry_count"),
         "multistep_validation": validation,
     }, ensure_ascii=False, indent=1))
-    return 0 if public in ("success", "partial") else 1
+    return 0 if bound.get("status", {}).get("overall") in ("complete", "partial", "empty") else 1
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -1381,7 +1279,6 @@ def main(argv: Sequence[str] | None = None) -> int:
     out = Path(args.out).resolve()
     out.mkdir(parents=True, exist_ok=True)
     _clean_extra(out)
-    _write_skeleton(case_path, out)
     task_path = str(Path(args.task).resolve()) if args.task and Path(args.task).is_file() else None
     try:
         rc = pipeline.run_case(case_path, task_path, out, no_repro=args.no_repro,

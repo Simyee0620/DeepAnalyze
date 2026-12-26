@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Core I/O, typing, statistics and contract helpers for the
-research-data-visualization Skill.
+research-multistep-analysis Skill.
 
 The module intentionally keeps all scientific decisions explicit: missing values,
 declared sentinels, invalid numeric cells and outliers are counted, never silently
@@ -35,11 +35,11 @@ except Exception as _exc:  # pragma: no cover - surfaced as an explicit error la
 else:
     SCIPY_IMPORT_ERROR = ""
 
-SKILL_NAME = "research-data-visualization"
-SKILL_VERSION = "1.2.0"
+SKILL_NAME = "research-multistep-analysis"
+SKILL_VERSION = "1.0.0"
 
 MISSING_TOKENS_DEFAULT = {"", "na", "n/a", "nan", "null", "none", ".", "nil", "missing"}
-SUPPORTED_SUFFIXES = {".csv", ".tsv", ".txt", ".data", ".dat", ".json", ".xlsx", ".xls", ".sqlite", ".sqlite3", ".db", ".sql"}
+SUPPORTED_SUFFIXES = {".csv", ".tsv", ".txt", ".data", ".dat", ".json", ".xlsx", ".xls", ".sqlite", ".sqlite3", ".db"}
 CJK_RE = re.compile(r"[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]")
 
 
@@ -345,13 +345,6 @@ def output_contract_of(case: Mapping) -> dict:
 
 def load_data_dictionary(case: Mapping) -> dict:
     raw = case.get("data_dictionary") or case.get("dataDictionary") or case.get("dictionary") or {}
-    if isinstance(raw, dict):
-        # Public-interface dictionary files sometimes wrap the per-column
-        # mapping in a columns/fields/variables envelope.
-        for envelope in ("columns", "fields", "variables", "data_dictionary"):
-            if isinstance(raw.get(envelope), (dict, list)):
-                raw = raw[envelope]
-                break
     if isinstance(raw, list):
         out = {}
         for item in raw:
@@ -533,101 +526,6 @@ def resolve_path(ref: str, case_dir: Path) -> tuple[Path | None, list[str]]:
     return None, attempted
 
 
-# Material files in the current public interface are a role -> path
-# mapping (for example {"data": "materials/concrete.sqlite",
-# "dictionary": "materials/dictionary.json"}). Older cases used a
-# top-level dataset path. Keep both interfaces explicit: a dictionary
-# file is never mistaken for the analysed table, and a work-order file is
-# never read as data.
-MATERIAL_DICT_HINTS = ("dict", "dictionary", "schema", "semantic", "字段", "字典", "变量说明")
-MATERIAL_WORK_HINTS = ("task", "workorder", "work_order", "instruction", "rule", "说明", "工作单", "任务")
-MATERIAL_DATA_HINTS = ("data", "dataset", "table", "csv", "tsv", "sqlite", "sql", "db", "数据", "表")
-
-
-def _material_entries(case: Mapping) -> list[tuple[str, str]]:
-    raw = case.get("materials")
-    if raw is None:
-        raw = case.get("inputs")
-    if raw is None:
-        raw = case.get("material")
-    entries: list[tuple[str, str]] = []
-
-    def add(role: Any, value: Any) -> None:
-        if isinstance(value, str) and value.strip():
-            entries.append((str(role or ""), value.strip()))
-        elif isinstance(value, Mapping):
-            path = None
-            for key in ("path", "file", "filepath", "src", "uri"):
-                if isinstance(value.get(key), str) and value[key].strip():
-                    path = value[key].strip()
-                    break
-            if path:
-                entries.append((str(role or value.get("role") or ""), path))
-        elif isinstance(value, (list, tuple)):
-            for item in value:
-                add(role, item)
-
-    if isinstance(raw, Mapping):
-        for role, value in raw.items():
-            add(role, value)
-    elif isinstance(raw, (list, tuple)):
-        for i, value in enumerate(raw):
-            add(f"item_{i}", value)
-    elif isinstance(raw, str):
-        add("data", raw)
-    return entries
-
-
-def resolve_case_materials(case: Mapping, case_dir: Path) -> dict:
-    """Resolve materials into data, dictionary and work-order files."""
-    info: dict[str, Any] = {
-        "data": None, "dictionary": None, "workorder": None,
-        "entries": [], "notes": [],
-    }
-    def _resolve_material(ref: str) -> Path | None:
-        ref_path = Path(ref)
-        candidates: list[Path] = []
-        if ref_path.is_absolute():
-            candidates.append(ref_path)
-        else:
-            for base in (case_dir, case_dir / "input", case_dir.parent / "input",
-                         case_dir.parent, Path("/input"), Path("/app/input")):
-                candidates.append(base / ref)
-                candidates.append(base / ref_path.name)
-        for cand in candidates:
-            try:
-                if cand.is_file():
-                    return cand
-            except OSError:
-                continue
-        return None
-
-    for role, ref in _material_entries(case):
-        path = _resolve_material(ref)
-        if path is None:
-            info["notes"].append(f"Material reference did not resolve: {role}={ref}")
-            continue
-        role_low = role.casefold()
-        name_low = path.name.casefold()
-        suffix = path.suffix.lower()
-        is_dict = (any(h in role_low for h in MATERIAL_DICT_HINTS)
-                   or any(h in name_low for h in ("dict", "dictionary", "schema", "字段", "字典")))
-        is_work = (any(h in role_low for h in MATERIAL_WORK_HINTS)
-                   or any(h in name_low for h in ("task", "workorder", "work_order", "工作单")))
-        is_data = suffix in SUPPORTED_SUFFIXES and not (
-            suffix in {".md", ".yaml", ".yml"} or is_dict or is_work)
-        if is_dict and suffix in {".json", ".yaml", ".yml"}:
-            info["dictionary"] = info["dictionary"] or path
-        elif is_work and suffix in {".md", ".txt", ".yaml", ".yml", ".json"}:
-            info["workorder"] = info["workorder"] or path
-        elif is_data or any(h in role_low for h in MATERIAL_DATA_HINTS):
-            if info["data"] is None or role_low in ("data", "dataset", "table"):
-                info["data"] = path
-        info["entries"].append({"role": role, "ref": ref, "resolved": str(path),
-                                "kind": "dictionary" if is_dict else "workorder" if is_work else "data" if is_data else "unknown"})
-    return info
-
-
 def _read_csv_raw(path: Path, spec: dict | None = None) -> tuple[pd.DataFrame, str, str]:
     spec = spec or {}
     text = None
@@ -733,24 +631,6 @@ def _read_sqlite_raw(path: Path, spec: dict, dictionary: Mapping) -> tuple[pd.Da
             return df, {"table": table, "query": query, "engine": "sqlite", "mode": "read-only"}
         df = pd.read_sql_query(f'SELECT * FROM "{table}"', con)
         return df, {"table": table, "query": f'SELECT * FROM "{table}"', "engine": "sqlite", "mode": "read-only"}
-    finally:
-        con.close()
-
-
-def _read_sql_dump_raw(path: Path, spec: dict, dictionary: Mapping) -> tuple[pd.DataFrame, dict]:
-    """Read an SQL text dump in memory (public-interface sqlite examples)."""
-    sql = path.read_text(encoding="utf-8-sig", errors="replace")
-    con = sqlite3.connect(":memory:")
-    try:
-        con.executescript(sql)
-        table, query = _sqlite_table_choice(con, spec, dictionary)
-        if query:
-            df = pd.read_sql_query(query, con)
-            return df, {"table": table, "query": query, "engine": "sqlite-sql-dump",
-                        "mode": "in-memory"}
-        df = pd.read_sql_query(f'SELECT * FROM "{table}"', con)
-        return df, {"table": table, "query": f'SELECT * FROM "{table}"',
-                    "engine": "sqlite-sql-dump", "mode": "in-memory"}
     finally:
         con.close()
 
@@ -893,7 +773,7 @@ def _infer_kind(name: str, series: pd.Series, spec: dict) -> str:
     # Identifier / key heuristics.
     if name_l in {"id", "index", "row", "row_id", "record_id"} or name_l.endswith("_id") or name_l.startswith("id_"):
         return "key"
-    if unique == len(values) and re.search(r"(^|_)(id|key|code)(_|$)", name_l):
+    if unique == len(values) and (re.search(r"(^|_)(id|key|code)(_|$)", name_l) or values.map(lambda v: isinstance(v, str)).all()):
         return "key"
     # Numeric codes used as labels in common grouped datasets.
     group_words = ("class", "group", "species", "variety", "cultivar", "category", "type", "label", "target", "treatment", "site")
@@ -940,42 +820,11 @@ def _is_number_string(value: str) -> bool:
 
 
 def build_data_bundle(case: dict, case_dir: Path, task_text: str = "", case_path: str | None = None) -> DataBundle:
-    case_dir = Path(case_dir)
     dictionary = load_data_dictionary(case)
     refs, spec, inline_rows, extra = _normalise_dataset_refs(case)
     dataset_spec = dict(spec) if isinstance(spec, dict) else {}
     warnings: list[str] = []
     notes: list[str] = []
-    material_info = resolve_case_materials(case, case_dir)
-    if material_info.get("dictionary"):
-        try:
-            file_dict_raw = read_json(Path(material_info["dictionary"]))
-            file_dict = load_data_dictionary({"data_dictionary": file_dict_raw})
-            dictionary = {**file_dict, **dictionary}
-            if isinstance(case, dict):
-                existing = case.get("data_dictionary") if isinstance(case.get("data_dictionary"), dict) else {}
-                merged = {**existing}
-                merged = {**file_dict, **merged}
-                if merged:
-                    case["data_dictionary"] = merged
-        except Exception as exc:
-            warnings.append(f"Dictionary material could not be read: {material_info['dictionary']}: {exc}")
-    if material_info.get("workorder"):
-        try:
-            work_text = Path(material_info["workorder"]).read_text(encoding="utf-8-sig", errors="replace")
-            if work_text.strip() and work_text.strip() not in (task_text or ""):
-                task_text = (task_text or "").rstrip() + "\n\n" + work_text.strip() + "\n"
-        except Exception as exc:
-            warnings.append(f"Work-order material could not be read: {material_info['workorder']}: {exc}")
-    if not refs and inline_rows is None and material_info.get("data"):
-        refs = [str(material_info["data"])]
-        dataset_spec = {"path": str(material_info["data"])}
-        if isinstance(case, dict):
-            case["dataset"] = {"path": str(material_info["data"]),
-                               "name": (case.get("dataset") or {}).get("name") if isinstance(case.get("dataset"), dict) else None}
-            case["dataset"] = {k: v for k, v in case["dataset"].items() if v is not None}
-    for note_text in material_info.get("notes") or []:
-        warnings.append(note_text)
     provenance: dict = {
         "case_id": case_id_of(case),
         "case_file": str(case_path) if case_path else None,
@@ -992,12 +841,6 @@ def build_data_bundle(case: dict, case_dir: Path, task_text: str = "", case_path
         "attempted_paths": [],
         "inline": False,
     }
-    provenance["materials"] = {
-        "data": str(material_info.get("data")) if material_info.get("data") else None,
-        "dictionary": str(material_info.get("dictionary")) if material_info.get("dictionary") else None,
-        "workorder": str(material_info.get("workorder")) if material_info.get("workorder") else None,
-        "entries": material_info.get("entries") or [],
-    }
     raw_df: pd.DataFrame | None = None
     source_kind = ""
     if inline_rows is not None:
@@ -1012,12 +855,14 @@ def build_data_bundle(case: dict, case_dir: Path, task_text: str = "", case_path
         if path is None:
             # Last resort: a single data file in the case directory.
             candidates = _scan_data_files(case_dir)
-            if len(candidates) == 1:
-                path = candidates[0]
+            control_names = {"case.json", "task.md", "challenge.json", "config.json"}
+            fallback = [p for p in candidates if p.name.casefold() not in control_names]
+            if len(fallback) == 1:
+                path = fallback[0]
                 warnings.append(f"Declared dataset path was not found; used the only nearby data file: {path.name}")
             else:
                 raise FileNotFoundError(
-                    "Dataset path could not be resolved. Tried: " + "; ".join(attempted[:20])
+                    f"Declared dataset path {ref!r} could not be resolved. Tried: " + "; ".join(attempted[:20])
                 )
         provenance["path"] = ref
         provenance["resolved_path"] = str(path)
@@ -1039,10 +884,6 @@ def build_data_bundle(case: dict, case_dir: Path, task_text: str = "", case_path
             raw_df, dbmeta = _read_sqlite_raw(path, spec or {}, dictionary)
             provenance.update(dbmeta)
             source_kind = "SQLite query"
-        elif suffix == ".sql":
-            raw_df, dbmeta = _read_sql_dump_raw(path, spec or {}, dictionary)
-            provenance.update(dbmeta)
-            source_kind = "SQL text dump (in-memory SQLite)"
         else:
             raise ValueError(f"Unsupported dataset suffix: {suffix}")
     else:
@@ -1064,9 +905,6 @@ def build_data_bundle(case: dict, case_dir: Path, task_text: str = "", case_path
                 raw_df = _read_json_table(path)
             elif suffix in {".sqlite", ".sqlite3", ".db"}:
                 raw_df, dbmeta = _read_sqlite_raw(path, spec or {}, dictionary)
-                provenance.update(dbmeta)
-            elif suffix == ".sql":
-                raw_df, dbmeta = _read_sql_dump_raw(path, spec or {}, dictionary)
                 provenance.update(dbmeta)
             source_kind = "auto-discovered nearby data file"
             warnings.append(f"No dataset field was supplied; using the only nearby data file: {path.name}")
@@ -1685,20 +1523,6 @@ def find_mentioned_columns(bundle: DataBundle, text: str) -> list[dict]:
 # --------------------------------------------------------------------------------------
 CONTRACT_ALIASES = {
     "figures": "figures", "图件": "figures", "图表": "figures", "图": "figures", "figure_list": "figures",
-    "figure": "figure_path", "figure_path": "figure_path", "figure_png": "figure_path",
-    "main_figure": "figure_path", "主图": "figure_path",
-    "figure_vector": "figure_vector_path", "vector": "figure_vector_path",
-    "plotting_code": "plotting_code_path", "plot_script": "plotting_code_path",
-    "code": "plotting_code_path", "绘图代码": "plotting_code_path", "作图代码": "plotting_code_path",
-    "caption": "caption_path", "figure_caption": "caption_path", "图注": "caption_path",
-    "data_summary": "data_summary_path", "summary": "data_summary_path", "描述统计": "data_summary_path",
-    "clean_table": "clean_table_path", "clean_data": "clean_table_path", "清洗表": "clean_table_path",
-    "quality_checks": "quality_checks_path", "qa": "quality_checks_path", "质量检查": "quality_checks_path",
-    "chart_selection_rationale": "chart_selection_rationale", "chart_choice": "chart_selection_rationale",
-    "选图理由": "chart_selection_rationale",
-    "exceptions": "exceptions", "anomalies": "exceptions", "异常说明": "exceptions",
-    "change_records": "change_records", "clean_log": "change_records",
-    "sources": "evidence_map", "source_audit": "evidence_map", "来源定位": "evidence_map",
     "data_to_visual_map": "data_to_visual_map", "data_to_visual_mapping": "data_to_visual_map",
     "映射": "data_to_visual_map", "数据到视觉映射": "data_to_visual_map", "视觉映射": "data_to_visual_map",
     "evidence_map": "evidence_map", "evidence": "evidence_map", "证据": "evidence_map",
@@ -1712,6 +1536,31 @@ CONTRACT_ALIASES = {
     "limitations": "limitations", "限制": "limitations", "局限": "limitations",
     "report": "report", "报告": "report", "captions": "captions", "图注": "captions",
     "tables": "tables", "表": "tables",
+    "steps": "steps", "step_log": "steps", "execution_log": "steps", "execution": "steps",
+    "pipeline": "steps", "多步骤执行": "steps", "步骤": "steps", "执行记录": "steps",
+    "failure_recovery": "steps", "recovery": "steps",
+    "data_flow": "data_flow", "数据流": "data_flow",
+    "report_numbers": "report_numbers", "number_trace": "report_numbers",
+    "number_index": "report_numbers", "数字回填": "report_numbers", "报告数字": "report_numbers",
+    "field_mapping": "field_mapping", "field_alignment": "field_mapping",
+    "data_import": "field_mapping", "import": "field_mapping", "字段映射": "field_mapping",
+    "数据导入": "field_mapping",
+    "descriptive_statistics": "descriptive_statistics", "描述统计": "descriptive_statistics",
+    "inference": "inference", "推断统计": "inference", "statistical_analysis": "inference",
+    "statistics": "inference", "stats": "inference", "统计": "inference", "统计结果": "inference",
+    "regression": "inference", "correlation": "inference", "group_comparison": "inference",
+    "interpretation": "interpretation", "结果解释": "interpretation",
+    "cleaned_data": "cleaned_data", "report_content": "report_content",
+    "report_text": "report_content", "report_markdown": "report_content",
+    "report_md": "report", "report_file": "report", "报告文件": "report",
+    "baseline_comparison": "baseline_comparison", "对照": "baseline_comparison",
+    "cleaning_sensitivity": "cleaning_sensitivity", "duplicate_sensitivity": "cleaning_sensitivity",
+    "清洗敏感性": "cleaning_sensitivity", "重复敏感性": "cleaning_sensitivity",
+    "self_check": "multistep_validation", "selfcheck": "multistep_validation",
+    "validation": "multistep_validation", "multistep_validation": "multistep_validation",
+    "多步骤自检": "multistep_validation", "自检": "multistep_validation",
+    "workflow": "steps", "workflow_steps": "steps", "多步骤工作流": "steps",
+    "source": "source", "data_source": "source", "输入来源": "source",
 }
 
 
@@ -1727,9 +1576,7 @@ def bind_contract(case: Mapping, payload: Mapping) -> tuple[dict, dict]:
     bindings: dict[str, dict] = {}
     for key, requirement in contract.items():
         chosen = None
-        if key.casefold() in ("status", "state") and "status_text" in payload:
-            chosen = "status_text"
-        elif key in payload:
+        if key in payload:
             chosen = key
         elif key in CONTRACT_ALIASES and CONTRACT_ALIASES[key] in payload:
             chosen = CONTRACT_ALIASES[key]
@@ -1740,7 +1587,9 @@ def bind_contract(case: Mapping, payload: Mapping) -> tuple[dict, dict]:
                     chosen = target
                     break
             if chosen is None:
-                for target in ("analysis", "figures", "evidence_map", "status"):
+                for target in ("steps", "report_numbers", "field_mapping", "data_flow",
+                               "cleaning_sensitivity", "multistep_validation",
+                               "analysis", "figures", "evidence_map", "status"):
                     if target in payload and (target in low or low in target):
                         chosen = target
                         break
@@ -1748,7 +1597,9 @@ def bind_contract(case: Mapping, payload: Mapping) -> tuple[dict, dict]:
             result[key] = payload[chosen]
             bindings[key] = {"bound_to": chosen, "requirement": requirement, "status": "filled"}
         else:
-            approx = next((k for k in ("analysis", "figures", "evidence_map", "status") if k in payload), None)
+            approx = next((k for k in ("steps", "report_numbers", "field_mapping", "data_flow",
+                                       "cleaning_sensitivity", "multistep_validation",
+                                       "analysis", "figures", "evidence_map", "status") if k in payload), None)
             result[key] = payload.get(approx, {}) if approx else {}
             bindings[key] = {"bound_to": approx, "requirement": requirement,
                              "status": "best_effort" if approx else "unmet"}

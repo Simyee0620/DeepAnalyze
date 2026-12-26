@@ -1,6 +1,6 @@
 # research-multistep-analysis
 
-Version 1.2.0 · <https://github.com/Simyee0620/DeepAnalyze/tree/main/example/research-multistep-analysis>
+Version 1.0.1 · https://github.com/Simyee0620/DeepAnalyze/tree/main/example/research-multistep-analysis
 
 A pure-Python Agent Skill for turning a research case's actual tabular data into an
 auditable **multistep** analysis: import → field alignment → cleaning → statistics →
@@ -39,10 +39,6 @@ failures. A second reader can locate the failure or reproduce the result without
 ```bash
 # Full flow; figure_requests are auto-suggested when absent.
 python3 -B /skills/weekly-skill/scripts/run_multistep.py \
-  --case /input/case.json --task /input/task.md --out /app/output
-
-# equivalent root convenience entry (works from any current directory)
-python3 -B /skills/weekly-skill/run.py \
   --case /input/case.json --task /input/task.md --out /app/output
 ```
 
@@ -87,16 +83,16 @@ references/
   export_specs.md                 Canvas, fonts, colour accessibility, formats, QA
   output_schema.md                result.json / per-figure / error schema
   multi_step_pipeline.md          Step ledger, field alignment, cleaning sensitivity and number trace
+  multi_step_pipeline.md          Step ledger, field alignment, cleaning sensitivity and number trace
 examples/min_example/
   README.md                       Minimal call and explanation (synthetic; not a fixed case)
   input/case.json                 Synthetic 24-row example with a bar and a scatter request
   expected/example_result_excerpt.json  Illustrative output excerpt, explicitly not a formal result
-examples/materials_example/       Current-interface materials mapping demo (data/dictionary/workorder)
 ```
 
 ## Core guarantees
 
-- **Actual data only**: reads inline rows, CSV/TSV, JSON, Excel, SQL text dumps and read-only SQLite; accepts both legacy `dataset` and current `materials` mappings;
+- **Actual data only**: reads inline rows, CSV/TSV, JSON, Excel and read-only SQLite;
   records every attempted path. An unresolved explicit dataset path becomes a clear
   `input_error`; it is not silently replaced by a nearby JSON file.
 - **Multistep ledger**: eight stages, each with inputs, rules, result, row effect, artifacts
@@ -124,12 +120,7 @@ examples/materials_example/       Current-interface materials mapping demo (data
   second full-chain engine run. Wrapper artifacts are deterministic functions of that output.
 - **Contract**: `case_id` and every original `output_contract` key are present at top level;
   new multistep keys are documented aliases; unknown keys are reported in `contract_bindings`.
-- **Interface compatibility**: `result.json` keeps the full legacy shape read by the 6a
-  scorer (status object, full report-number index, `output_manifest`, `report_content`)
-  and adds current aliases; `result_lean.json` is the compact current-interface sidecar,
-  and `result_full.json` keeps the complete number/lineage/hash audit. The public
-  `success | partial | refused` value is in `public_status` / `status_text`.
-- **Honesty**: errors/limitations produce `partial` or `refused` (legacy detail under `status_detail`); no EMF is faked,
+- **Honesty**: errors/limitations produce `partial`, `empty` or `input_error`; no EMF is faked,
   no significance stars are auto-generated, no baseline score is invented.
 
 ## Minimal example (synthetic)
