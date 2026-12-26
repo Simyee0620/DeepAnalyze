@@ -339,7 +339,7 @@ def configure_matplotlib(font: dict, venue: dict) -> None:
         "pdf.fonttype": 42,
         "ps.fonttype": 42,
         "svg.fonttype": "none",
-        "svg.hashsalt": "research-data-visualization-1.0.0",
+        "svg.hashsalt": "research-data-visualization-1.1.0",
         "lines.linewidth": 1.15,
         "patch.linewidth": 0.7,
         "errorbar.capsize": 2.5,
@@ -963,16 +963,16 @@ def _save_formats(fig, stem: Path, formats: Sequence[str], dpi: int, title: str,
         try:
             if fmt == "png":
                 fig.savefig(path, dpi=dpi, facecolor="white", edgecolor="white",
-                            metadata={"Software": "research-data-visualization 1.0.0"})
+                             metadata={"Software": "research-data-visualization 1.1.0"})
             elif fmt == "pdf":
                 fig.savefig(path, format="pdf", facecolor="white", edgecolor="white",
                             metadata={"Title": title, "Author": "research-data-visualization",
-                                      "Creator": "research-data-visualization 1.0.0",
+                                       "Creator": "research-data-visualization 1.1.0",
                                       "CreationDate": fixed_date, "ModDate": fixed_date})
             else:
                 fig.savefig(path, format="svg", facecolor="white", edgecolor="white",
                             metadata={"Title": title, "Date": "2000-01-01T00:00:00Z",
-                                      "Creator": "research-data-visualization 1.0.0"})
+                                       "Creator": "research-data-visualization 1.1.0"})
             files[fmt] = path.name
             saved.add(fmt)
             if fmt == "pdf":
@@ -1004,7 +1004,7 @@ def _normalise_pdf_metadata(path: Path) -> None:
         for page in reader.pages:
             writer.add_page(page)
         writer.add_metadata({"/Title": "research-data-visualization", "/Author": "research-data-visualization",
-                             "/Creator": "research-data-visualization 1.0.0",
+                              "/Creator": "research-data-visualization 1.1.0",
                              "/CreationDate": "D:20000101000000Z", "/ModDate": "D:20000101000000Z"})
         tmp = path.with_suffix(path.suffix + ".tmp")
         with tmp.open("wb") as fh:
@@ -1020,7 +1020,7 @@ def _normalise_svg_date(path: Path) -> None:
     try:
         text = path.read_text(encoding="utf-8")
         text = re.sub(r"(<dc:date>)[^<]*(</dc:date>)", r"\g<1>2000-01-01T00:00:00Z\g<2>", text)
-        text = re.sub(r"<!-- Created by [^>]* -->", "<!-- Created by research-data-visualization 1.0.0 -->", text)
+        text = re.sub(r"<!-- Created by [^>]* -->", "<!-- Created by research-data-visualization 1.1.0 -->", text)
         path.write_text(text, encoding="utf-8")
     except Exception:
         return

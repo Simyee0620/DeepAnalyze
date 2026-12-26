@@ -36,7 +36,7 @@ else:
     SCIPY_IMPORT_ERROR = ""
 
 SKILL_NAME = "research-data-visualization"
-SKILL_VERSION = "1.0.0"
+SKILL_VERSION = "1.1.0"
 
 MISSING_TOKENS_DEFAULT = {"", "na", "n/a", "nan", "null", "none", ".", "nil", "missing"}
 SUPPORTED_SUFFIXES = {".csv", ".tsv", ".txt", ".data", ".dat", ".json", ".xlsx", ".xls", ".sqlite", ".sqlite3", ".db", ".sql"}

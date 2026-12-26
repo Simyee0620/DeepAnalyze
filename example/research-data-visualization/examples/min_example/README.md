@@ -15,6 +15,10 @@ answers.
   - F2: shoot length vs fruit mass, coloured by group, with an **overall** OLS fit
     (`fit_group: false`);
 - an `output_contract` with `figures`, `data_to_visual_map`, `evidence_map` and `状态说明`.
+- the current-interface implementation also emits `plot_script.py`, `figure_caption.md`,
+  `data_summary.csv`, `data_table_clean.csv`, `quality_checks.json`, `change_records.json`
+  and `reproduce.sh`; a second synthetic fixture in `../materials_example/` demonstrates
+  `materials` role resolution and top-style contract fields.
 
 ## Run
 
@@ -77,6 +81,7 @@ repro/scripts/, repro/case.json, repro/REPRODUCE.md
 reproducibility.json
 ```
 
-The example run (used to produce the excerpt) returned `status.overall = "complete"` with
-2 requested / 2 delivered figures and `reproducibility.passed = true`. That is a local
-synthetic regression result, not a score on the challenge's fixed cases.
+The example run (used to produce the excerpt) returned current `status = "success"`, with
+`status_detail.overall = "complete"`, 2 requested / 2 delivered figures and
+`reproducibility.passed = true`. That is a local synthetic regression result, not a score
+on the challenge's fixed cases.

@@ -103,4 +103,4 @@ Case-level QA:
 5. Heatmap scale is fixed [-1,1] and labels/annotations are readable.
 6. Counts/composition do not truncate categories or imply false area/angle encodings.
 7. PNG dpi ≥300, SVG text editable, PDF fonts embedded, page dimensions match the venue.
-8. `status.overall` matches the actual file set; partial/error items are reported honestly.
+8. `status` / `status_detail.overall` match the actual file set; partial/error items are reported honestly.
