@@ -7,8 +7,122 @@
     "name": "research-data-visualization",
     "version": "1.2.0"
   },
-  "status": "success",
-  "status_label": "complete",
+  "status": {
+    "overall": "complete",
+    "completed": [
+      "figures",
+      "reproducibility",
+      "output_contract",
+      "steps",
+      "report_numbers",
+      "field_mapping",
+      "cleaning_sensitivity",
+      "data_flow"
+    ],
+    "unmet": [],
+    "notes": [],
+    "multistep": {
+      "steps_total": 8,
+      "completed_steps": [
+        "S1",
+        "S2",
+        "S3",
+        "S4",
+        "S5",
+        "S6",
+        "S7",
+        "S8"
+      ],
+      "failed_steps": [],
+      "report_numbers_entries": 261
+    },
+    "self_check": {
+      "schema_version": "multistep-validation/v1",
+      "passed": true,
+      "n_passed": 15,
+      "n_total": 15,
+      "checks": [
+        {
+          "check": "case_id_matches",
+          "passed": true,
+          "detail": "EXAMPLE-MULTISTEP-001-NOT-A-FIXED-CASE"
+        },
+        {
+          "check": "contract_fields_present",
+          "passed": true,
+          "detail": "missing="
+        },
+        {
+          "check": "contract_binding_complete",
+          "passed": true,
+          "detail": "{\"figures\": \"filled\", \"data_to_visual_map\": \"filled\", \"evidence_map\": \"filled\", \"状态说明\": \"filled\", \"steps\": \"filled\", \"field_mapping\": \"filled\", \"data_flow\": \"filled\", \"cleaning_sensitivity\": \"filled\", \"report_numbers\": \"filled\", \"self_check\": \"best_effort\"}"
+        },
+        {
+          "check": "step_ledger_complete",
+          "passed": true,
+          "detail": "steps=8"
+        },
+        {
+          "check": "step_artifacts_recorded",
+          "passed": true,
+          "detail": "each step has inputs/rules/result/artifacts"
+        },
+        {
+          "check": "field_mapping_present",
+          "passed": true,
+          "detail": "source_columns=5, dictionary=5"
+        },
+        {
+          "check": "field_mapping_covers_source_columns",
+          "passed": true,
+          "detail": "src=5, mapped=5"
+        },
+        {
+          "check": "report_number_trace_present",
+          "passed": true,
+          "detail": "entries=261"
+        },
+        {
+          "check": "report_number_sources_exist",
+          "passed": true,
+          "detail": "missing=[]"
+        },
+        {
+          "check": "report_present",
+          "passed": true,
+          "detail": "report.md"
+        },
+        {
+          "check": "figures_consistent",
+          "passed": true,
+          "detail": "n=2, empty_table=False"
+        },
+        {
+          "check": "engine_reproducibility_passed",
+          "passed": true,
+          "detail": "passed=True"
+        },
+        {
+          "check": "cleaning_sensitivity_available",
+          "passed": true,
+          "detail": "measured"
+        },
+        {
+          "check": "data_flow_present",
+          "passed": true,
+          "detail": "data_flow.json"
+        },
+        {
+          "check": "no_input_error",
+          "passed": true,
+          "detail": "complete"
+        }
+      ],
+      "note": "This validates chain consistency and trace presence; it does not replace scientific review or official scoring."
+    }
+  },
+  "public_status": "success",
+  "status_text": "success",
   "output_contract_keys": [
     "figures",
     "data_to_visual_map",
@@ -76,7 +190,7 @@
   "steps": {
     "schema_version": "multistep-ledger/v1",
     "case_id": "EXAMPLE-MULTISTEP-001-NOT-A-FIXED-CASE",
-    "generated_at": "2026-12-26T17:49:07+08:00",
+    "generated_at": "2026-12-26T18:39:17+08:00",
     "engine_status": "complete",
     "steps": [
       {
@@ -431,12 +545,10 @@
     "unit_gaps": [],
     "note": "Source column names are matched to the supplied data dictionary. No source column is renamed silently; missing dictionary entries, unused dictionary fields and undeclared units are exposed for review."
   },
-  "report_numbers": {
-    "path": "report_numbers.json",
+  "report_numbers_summary": {
+    "schema_version": "multistep-number-trace/v1",
     "entry_count": 261,
-    "source_files_count": 7,
-    "row_lineage_policy": null,
-    "note": "Per-number pointers and row lineage are in report_numbers.json; the full index is in result_full.json."
+    "row_lineage_policy": null
   },
   "figures": [
     {
@@ -569,6 +681,6 @@
     "multistep_extension": "The engine's second full-chain pass is recorded here. The final report.md, steps.json, report_numbers.json and other multistep artifacts are deterministic extensions applied after that pass; their final hashes are in manifest.json/output_manifest. Rerunning run_multistep.py rebuilds the extension."
   },
   "result_full": "result_full.json",
-  "manifest": "manifest.json",
-  "note": "The delivered result.json is result-first and points to result_full.json for the complete number/lineage/hash audit."
+  "result_lean": "result_lean.json",
+  "note": "result.json keeps the legacy full shape; result_lean.json is the compact sidecar, and result_full.json is the complete audit."
 }

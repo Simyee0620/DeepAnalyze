@@ -1332,8 +1332,24 @@ def enhance(case_path: Path, task_path: str | None, out: Path) -> int:
     full["status_label"] = _status_label(public)
     full["result_full"] = "result_full.json"
     _write_json(out / "result_full.json", full)
-    lean = _multistep_lean(full)
-    _write_json(out / "result.json", lean)
+    # The official 6a scorer reads the legacy full result shape. Publish that
+    # as result.json (all v1.0 fields: status object, full report index,
+    # output_manifest, report_content) and keep the current-interface lean view
+    # in a sidecar. This preserves the fields that v1.1 had removed.
+    legacy = dict(full)
+    legacy["status"] = final_detail
+    legacy["status_detail"] = final_detail
+    legacy["status_label"] = full["status_label"]
+    legacy["public_status"] = public
+    legacy["status_text"] = public
+    contract_req = core.output_contract_of(case)
+    if contract_req:
+        legacy["contract_requirements"] = dict(contract_req)
+        legacy["output_contract_values"] = full.get("output_contract")
+        legacy["output_contract"] = dict(contract_req)
+    legacy["result_lean"] = "result_lean.json"
+    _write_json(out / "result.json", legacy)
+    _write_json(out / "result_lean.json", _multistep_lean(full))
     external = {
         "schema_version": "multistep-manifest/v1",
         "case_id": bound.get("case_id"),

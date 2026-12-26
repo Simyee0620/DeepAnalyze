@@ -82,10 +82,12 @@ python3 -B /skills/weekly-skill/scripts/run_multistep.py \
 
 The suggested work order is a **proposal**, not evidence. The orchestrator records all assumptions. Do not blindly accept a variable/chart choice when the task text or dictionary clearly says otherwise.
 
-The current public status vocabulary is `success`, `partial`, or `refused`. The exit code is `0` for `success`/`partial` and `1` for `refused`; the detailed
-legacy status object (`overall`, completed/unmet, multistep counts) remains under
-`status_detail`. Read `result.json` rather than treating the exit code as the
-scientific status.
+The public status vocabulary is `success`, `partial`, or `refused`, available as
+`result.json.public_status`, `result.json.status_text` and `result_full.json.status`.
+The exit code is `0` for `success`/`partial` and `1` for `refused`. For compatibility
+with the 6a scorer and the original interface, `result.json.status` is the detailed
+legacy object (`overall`, completed/unmet, multistep/self-check counts), duplicated in
+`status_detail`; `result_lean.json` is the compact current-interface sidecar.
 
 ### 2. If explicit figure_requests are missing
 
@@ -139,8 +141,9 @@ All paths are relative to the output directory (`/app/output` by default in the 
 
 | Path | Contents |
 |---|---|
-| `result.json` | Lean result-first contract-bound result: original `case_id` and `output_contract` values, figure entries/captions, step ledger, field mapping, data-to-visual/evidence maps, public status, anomalies, uncertainty and reproducibility pointers. |
-| `result_full.json` | Complete audit: full figure statistics, report-number index with row lineage, full hashes/manifest, raw step evidence and all native engine sections. |
+| `result.json` | Legacy-compatible full result: every v1.0 field (status object, full report-number index, `output_manifest`, `report_content`) plus current aliases, `public_status`, contract value mapping and step evidence. |
+| `result_lean.json` | Compact current-interface sidecar: result-first contract values, step ledger and pointers; full number/lineage audit remains in `result_full.json`. |
+| `result_full.json` | Complete audit: full figure statistics, report-number index with row lineage, full hashes/manifest, raw step evidence, all native engine sections and public status. |
 | `report.md` | Human-readable narrative: task, figures, captions, quality, evidence, limitations, work-order assumptions. |
 | `steps.json` | Eight-stage ledger: inputs, rules, result/row counts, artifacts, failures, recovery note, case_id, engine status. |
 | `field_mapping.json` / `field_mapping.csv` | Source-column ↔ dictionary label/type/unit mapping; unmatched source columns, unused dictionary fields, continuous-field unit gaps. |
@@ -168,7 +171,7 @@ All paths are relative to the output directory (`/app/output` by default in the 
 | `tables/statistics.json` | Structured statistics for downstream use. |
 | `repro/scripts/`, `repro/case.json`, `repro/REPRODUCE.md` | Self-contained replay bundle from the frozen snapshot. |
 | `reproducibility.json` | Second full-chain run results and deterministic-artifact hash comparison. |
-| `output_manifest` (inside `result_full.json`) | Per-file byte size and SHA-256 for delivered artifacts; the lean result points to `manifest.json`/`result_full.json`. |
+| `output_manifest` (inside `result.json` and `result_full.json`) | Per-file byte size and SHA-256 for delivered artifacts; the external `manifest.json` also records the final result files. |
 
 ## Multistep contract
 
@@ -264,7 +267,7 @@ It demonstrates the full chain: a treatment comparison (mean bar + SD + raw poin
 
 ## Maintainer notes
 
-- Version: `1.1.0`.
+- Version: `1.2.0`.
 - The Skill is intentionally data-independent: it contains no UCI Concrete/Iris/Wine observations, no precomputed answers and no hidden-case scores. All figures and statistics must be regenerated from the case at runtime.
 - Additions should preserve: no-imputation / no-silent-outlier-removal, dynamic output-contract binding, the three core export formats, numeric verification, the second full-chain reproducibility run, the step ledger, field mapping, duplicate sensitivity and report-number trace.
 - `suggest_workorder.py` is deterministic; if you change its keyword routing, update `workorder_assumptions` and the regression test documentation.

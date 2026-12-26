@@ -1,6 +1,6 @@
 # research-multistep-analysis
 
-Version 1.1.0 · <https://github.com/Simyee0620/DeepAnalyze/tree/main/example/research-multistep-analysis>
+Version 1.2.0 · <https://github.com/Simyee0620/DeepAnalyze/tree/main/example/research-multistep-analysis>
 
 A pure-Python Agent Skill for turning a research case's actual tabular data into an
 auditable **multistep** analysis: import → field alignment → cleaning → statistics →
@@ -124,9 +124,11 @@ examples/materials_example/       Current-interface materials mapping demo (data
   second full-chain engine run. Wrapper artifacts are deterministic functions of that output.
 - **Contract**: `case_id` and every original `output_contract` key are present at top level;
   new multistep keys are documented aliases; unknown keys are reported in `contract_bindings`.
-- **Current interface**: `result.json` is result-first; `result_full.json` keeps full number
-  pointers/lineage/hashes. Status is `success | partial | refused`, with the detailed
-  legacy object under `status_detail`; contract fields are resolved values, not prose.
+- **Interface compatibility**: `result.json` keeps the full legacy shape read by the 6a
+  scorer (status object, full report-number index, `output_manifest`, `report_content`)
+  and adds current aliases; `result_lean.json` is the compact current-interface sidecar,
+  and `result_full.json` keeps the complete number/lineage/hash audit. The public
+  `success | partial | refused` value is in `public_status` / `status_text`.
 - **Honesty**: errors/limitations produce `partial` or `refused` (legacy detail under `status_detail`); no EMF is faked,
   no significance stars are auto-generated, no baseline score is invented.
 

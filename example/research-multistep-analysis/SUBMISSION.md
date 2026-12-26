@@ -1,14 +1,14 @@
 # 科研多步骤数据分析 Skill 提交说明
 
 - **作品名称**：`research-multistep-analysis`
-- **版本**：`1.1.0`
+- **版本**：`1.2.0`
 - **Skill 入口**：`SKILL.md`
 - **运行入口**：`scripts/run_multistep.py`（内部调用 `scripts/pipeline.py` 图形/统计引擎）
 - **便捷入口**：`run.py`（等价于上面的入口）
 - **适用平台**：Agentic Science Playground / DeepSeek Harness（也适用于任何能执行 Python 的 Agent 环境）
 - **GitHub 链接**：<https://github.com/Simyee0620/DeepAnalyze/tree/main/example/research-multistep-analysis>
 
-**平台历史**：v1.0.0（不带 GitHub 链接）尝试 `166633` 官方 **70.6667**。v1.1.0 尚未提交；它接入当前公开接口/v1.2 引擎（`materials`、SQL 文本、合同值回填、`success|partial|refused` 状态、`result_full.json` 审计层、来源行号），补上 GitHub 公开链接与根入口。本包不声称已经达到 90 分。
+**平台历史**：v1.0.0（不带 GitHub 链接）尝试 `166633` 官方 **70.6667**。v1.1.0（当前接口/精简 `result.json`）尝试 `182722` 官方 **66.3333**，低于父版；逐项评分日志不可读。v1.2.0 尚未提交：保留 v1.1 的当前引擎、materials/SQL、GitHub 链接与补充字段，但把评分读取的 `result.json` 恢复为 v1.0 的完整兼容形状（状态对象、完整报告数字索引、`output_manifest`、`report_content`），`result_lean.json` 仅作附加快照，避免再次因字段被精简而降低兼容性。本包不声称达到 90 分。
 
 ## 好任务：为什么值得做
 
