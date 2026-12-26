@@ -1,0 +1,246 @@
+{
+ "_note": "ILLUSTRATIVE OUTPUT EXCERPT ONLY — generated from the synthetic 24-row example in this directory. It is not a formal challenge case result, not a prepared answer, and must not be used as a benchmark score.",
+ "example_only": true,
+ "case_id": "EXAMPLE-SCI-VIZ-001-NOT-A-FIXED-CASE",
+ "skill": {
+  "name": "research-data-visualization",
+  "version": "1.0.0"
+ },
+ "status": {
+  "overall": "complete",
+  "completed": [
+   "figures",
+   "reproducibility",
+   "output_contract"
+  ],
+  "unmet": [],
+  "notes": []
+ },
+ "figures": {
+  "n_requested": 2,
+  "n_delivered": 2,
+  "figures": [
+   {
+    "figure_id": "F1",
+    "status": "delivered",
+    "purpose": "comparison",
+    "chart_type": "bar_with_error_points",
+    "chart_reason": "group comparison with bar length from zero, explicit error bar and raw observations overlaid",
+    "rejected_alternatives": [
+     "A pie chart encodes unordered categories as angles and hides sample size and uncertainty.",
+     "A line plot would imply an order that categorical groups do not have."
+    ],
+    "assumptions": [
+     "Raw observations are overlaid on mean bars so the bar is not mistaken for the full distribution."
+    ],
+    "n_input": 24,
+    "n_used": 23,
+    "n_excluded": 1,
+    "venue": {
+     "name": "单栏示例 / example single column",
+     "width_mm": 89.0,
+     "height_mm": 62.0,
+     "dpi": 600,
+     "min_font_pt": 6.0
+    },
+    "files": {
+     "pdf": "figure_1.pdf",
+     "png": "figure_1.png",
+     "svg": "figure_1.svg",
+     "csv": "figure_1.csv",
+     "tsv": "figure_1.tsv",
+     "spec": "figure_1_spec.json",
+     "analysis": "figure_1_analysis.json",
+     "lineage": "figure_1_lineage.json"
+    },
+    "format_gaps": [],
+    "numeric_verification_passed": true,
+    "qa_passed": true,
+    "error_type": "sd",
+    "series": [
+     {
+      "category": "Control",
+      "n": 7,
+      "mean": 37.75571428571429,
+      "sd": 2.3612980691620815,
+      "se": 0.8924867803285519,
+      "ci95": 2.1838364797761587,
+      "ci95_lower": 35.57187780593813,
+      "ci95_upper": 39.93955076549045,
+      "median": 37.37,
+      "q1": 35.89,
+      "q3": 39.474999999999994,
+      "error": 2.3612980691620815,
+      "error_type": "sd"
+     },
+     {
+      "category": "Low dose",
+      "n": 8,
+      "mean": 48.555,
+      "sd": 2.725053079430617,
+      "se": 0.9634517557793364,
+      "ci95": 2.278201386955467,
+      "ci95_lower": 46.276798613044534,
+      "ci95_upper": 50.833201386955466,
+      "median": 48.205,
+      "q1": 46.0725,
+      "q3": 50.5375,
+      "error": 2.725053079430617,
+      "error_type": "sd"
+     },
+     {
+      "category": "High dose",
+      "n": 8,
+      "mean": 58.27,
+      "sd": 1.3833809515613757,
+      "se": 0.48909902590667376,
+      "ci95": 1.1565354180893281,
+      "ci95_lower": 57.11346458191068,
+      "ci95_upper": 59.42653541808933,
+      "median": 57.685,
+      "q1": 57.2625,
+      "q3": 59.72,
+      "error": 1.3833809515613757,
+      "error_type": "sd"
+     }
+    ],
+    "overall_test": {
+     "groups": [
+      "Control",
+      "Low dose",
+      "High dose"
+     ],
+     "n_groups": 3,
+     "method": "One-way ANOVA",
+     "statistic": 158.97947287080606,
+     "df_num": 2,
+     "df_den": 20,
+     "p_value": 5.268178601671116e-13,
+     "effect_size": 0.9408212143752778,
+     "effect_size_type": "eta squared",
+     "assumptions": {
+      "shapiro_normal_each_group": true,
+      "levene_equal_variance": true,
+      "alpha": 0.05
+     },
+     "notes": [
+      "Assumption checks: Shapiro-Wilk per group and Levene equal-variance test; a non-significant check is not proof of the assumption."
+     ]
+    },
+    "fits": null,
+    "caption": {
+     "figure_id": "F1",
+     "language": "zh",
+     "title": "三组处理的果实质量比较",
+     "short": "三组处理的果实质量比较 (23/24 rows)",
+     "standalone_text": "图 F1（bar_with_error_points）。 标题：三组处理的果实质量比较。 分析样本：23/24 行；1 行因本图必需字段缺失/无效/声明哨兵而未进入该图计算（未插补）。 柱高为组均值，柱从 0 起；误差线为 ±1 SD；黑点为原始观测；n=1 时误差线未定义，未以 0 代替。 数据未裁剪类别；类别未按均值排序（保留数据字典的允许值顺序或数值/出现顺序）。 Control（n=7，均值=37.76，SD=2.361，中位数=37.37）；Low dose（n=8，均值=48.55，SD=2.725，中位数=48.2）；High dose（n=8，均值=58.27，SD=1.383，中位数=57.69） 整体检验：One-way ANOVA，统计量=159，df=2,20，p=5.27e-13，eta squared=0.941（α=0.05；未将p值转化为星号） 两两比较（Benjamini–Hochberg FDR 校正；仅列出校正 p 值最小的前几项）：Control–High dose：Welch two-sample t-test，p_BH=1.38e-08；Control–Low dose：Welch two-sample t-test，p_BH=2.48e-06；Low dose–High dose：Welch two-sample t-test，p_BH=3.20e-06 数据源：SYNTHETIC greenhouse example (not a fixed case)。 颜色仅辅助区分类别，并同时使用 x 轴位置；灰度打印或色觉障碍读者仍可从位置与标签读取。 限制：观察性数据中的相关/拟合/组间差异不代表因果关系；未插补、未自动剔除离群值，未在观测范围之外外推。",
+     "notes": []
+    }
+   },
+   {
+    "figure_id": "F2",
+    "status": "delivered",
+    "purpose": "correlation",
+    "chart_type": "scatter_with_fit",
+    "chart_reason": "association between two continuous variables; raw points with OLS fit and 95% mean-response confidence band",
+    "rejected_alternatives": [
+     "A joined line over unordered observations would falsely imply continuity or time order.",
+     "A bar chart of paired means would discard the joint distribution and correlation."
+    ],
+    "assumptions": [
+     "OLS is descriptive; it does not establish causality and is not extrapolated beyond the observed x range."
+    ],
+    "n_input": 24,
+    "n_used": 23,
+    "n_excluded": 1,
+    "venue": {
+     "name": "单栏示例 / example single column",
+     "width_mm": 89.0,
+     "height_mm": 68.0,
+     "dpi": 600,
+     "min_font_pt": 6.0
+    },
+    "files": {
+     "pdf": "figure_2.pdf",
+     "png": "figure_2.png",
+     "svg": "figure_2.svg",
+     "csv": "figure_2.csv",
+     "tsv": "figure_2.tsv",
+     "spec": "figure_2_spec.json",
+     "analysis": "figure_2_analysis.json",
+     "lineage": "figure_2_lineage.json"
+    },
+    "format_gaps": [],
+    "numeric_verification_passed": true,
+    "qa_passed": true,
+    "error_type": null,
+    "series": null,
+    "overall_test": null,
+    "fits": [
+     {
+      "group": null,
+      "n": 23,
+      "slope": 1.3689449165249037,
+      "intercept": -39.26744162176544,
+      "r": 0.9615197312151832,
+      "p_value": 2.9403413501591424e-13,
+      "r2": 0.9245201935161178,
+      "adj_r2": 0.9209259170168853,
+      "rmse": 2.341084964476998,
+      "mae": 1.8568100676185633,
+      "slope_se": 0.08535589377670807,
+      "slope_ci95": [
+       1.1914376180977564,
+       1.546452214952051
+      ],
+      "method": "Ordinary least squares (OLS)",
+      "confidence_level": 0.95,
+      "note": "",
+      "mse": 6.0026482214621995
+     }
+    ],
+    "caption": {
+     "figure_id": "F2",
+     "language": "zh",
+     "title": "株高与果实质量的关系（按 处理组分色，总体拟合）",
+     "short": "株高与果实质量的关系（按 处理组分色，总体拟合） (23/24 rows)",
+     "standalone_text": "图 F2（scatter_with_fit）。 标题：株高与果实质量的关系（按 处理组分色，总体拟合）。 分析样本：23/24 行；1 行因本图必需字段缺失/无效/声明哨兵而未进入该图计算（未插补）。 散点为原始观测；实线为普通最小二乘拟合；阴影为均值响应的 95% 置信带（非预测区间）。 OLS 拟合：r=0.9615, p=2.94e-13, n=23。这些是描述性关联，未进行因果推断，也未在观测 x 范围外外推。 数据源：SYNTHETIC greenhouse example (not a fixed case)。 分组同时使用颜色与标记形状；图例列出各组 n。 限制：观察性数据中的相关/拟合/组间差异不代表因果关系；未插补、未自动剔除离群值，未在观测范围之外外推。",
+     "notes": []
+    }
+   }
+  ]
+ },
+ "reproducibility": {
+  "performed": true,
+  "passed": true,
+  "compared_files": 26,
+  "method": "Full-chain re-run from the frozen snapshot and hash comparison of deterministic artifacts.",
+  "command": "python3 -B repro/scripts/pipeline.py --case repro/case.json --out <temporary-output> --no-repro"
+ },
+ "output_contract_keys": [
+  "data_to_visual_map",
+  "evidence_map",
+  "figures",
+  "状态说明"
+ ],
+ "evidence_keys": [
+  "case_id",
+  "cleaned_data",
+  "cleaning_rules",
+  "data_quality",
+  "dataset",
+  "environment",
+  "environment_declaration",
+  "input_case",
+  "input_resolution",
+  "output_manifest",
+  "reproduction",
+  "scripts",
+  "skill",
+  "source_snapshot",
+  "tables",
+  "task_text_chars",
+  "work_order"
+ ],
+ "note_on_results": "The full result.json, all figures, tables, source snapshot, scripts and reproducibility run are generated at runtime; only this redacted excerpt is shipped as an example."
+}

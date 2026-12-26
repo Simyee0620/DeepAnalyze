@@ -1,0 +1,102 @@
+{
+ "case_id": "EXAMPLE-MATERIALS-SYNTHETIC-001",
+ "label": "Example materials-interface fixture (synthetic, not official, not a formal answer)",
+ "title": "Synthetic greenhouse example (not a formal case)",
+ "track": "current public materials interface (regression example)",
+ "materials": {
+  "data": "materials/greenhouse.csv",
+  "dictionary": "materials/dictionary.json",
+  "task": "materials/task.md"
+ },
+ "output_contract": {
+  "figure": "relative path under /app/output of the main figure (300+ dpi PNG)",
+  "figure_vector": "relative path under /app/output of the vector export",
+  "plotting_code": "relative path under /app/output of the rerunnable plotting script",
+  "caption": "relative path under /app/output of the standalone caption",
+  "data_summary": "relative path under /app/output of the descriptive statistics table",
+  "clean_table": "relative path under /app/output of the prepared table with source-line mapping",
+  "quality_checks": "relative path under /app/output of the element-vs-source consistency checks",
+  "chart_selection_rationale": "chart type chosen, why, and which types were rejected with reasons",
+  "exceptions": "list of missing, duplicate, coercion and unreadable items with file:line evidence",
+  "status": "one of: success | partial | refused"
+ },
+ "task_instruction": "比较三个处理组的果实质量，误差线用标准差并叠加原始点；展示株高与果实质量的关系，按处理组分色，并给出总体拟合（不按组分别拟合）。",
+ "venue": {
+  "name": "单栏示例 / example single column",
+  "width_mm": 89,
+  "min_font_pt": 6,
+  "dpi": 600
+ },
+ "figure_requests": [
+  {
+   "figure_id": "F1",
+   "purpose": "comparison",
+   "chart_hint": "bar",
+   "x": "treatment",
+   "y": "fruit_mass_g",
+   "group": null,
+   "x_label": "处理",
+   "y_label": "果实质量",
+   "unit": "g",
+   "error_bar": "sd",
+   "title": "三组处理的果实质量比较",
+   "panel": "A",
+   "height_mm": 62,
+   "width_mm": 89
+  },
+  {
+   "figure_id": "F2",
+   "purpose": "correlation",
+   "chart_hint": "scatter",
+   "x": "shoot_length_cm",
+   "y": "fruit_mass_g",
+   "group": "treatment",
+   "x_label": "株高",
+   "x_unit": "cm",
+   "y_label": "果实质量",
+   "unit": "g",
+   "fit": true,
+   "fit_group": false,
+   "title": "株高与果实质量的关系（按处理组分色，总体拟合）",
+   "panel": "B",
+   "height_mm": 68,
+   "width_mm": 89
+  }
+ ],
+ "data_dictionary": {
+  "plot_id": {
+   "label": "样地编号",
+   "type": "key"
+  },
+  "treatment": {
+   "label": "处理",
+   "type": "categorical",
+   "allowed_values": [
+    "Control",
+    "Low dose",
+    "High dose"
+   ]
+  },
+  "shoot_length_cm": {
+   "label": "株高",
+   "type": "continuous",
+   "unit": "cm"
+  },
+  "fruit_mass_g": {
+   "label": "果实质量",
+   "type": "continuous",
+   "unit": "g"
+  },
+  "harvest_date": {
+   "label": "采收日期",
+   "type": "temporal"
+  }
+ },
+ "constraints": {
+  "budget_seconds": 900
+ },
+ "source": {
+  "title": "Synthetic example generated for this Skill",
+  "doi": null
+ }
+}

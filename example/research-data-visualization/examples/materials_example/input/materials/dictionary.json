@@ -1,0 +1,29 @@
+{
+ "plot_id": {
+  "label": "样地编号",
+  "type": "key"
+ },
+ "treatment": {
+  "label": "处理",
+  "type": "categorical",
+  "allowed_values": [
+   "Control",
+   "Low dose",
+   "High dose"
+  ]
+ },
+ "shoot_length_cm": {
+  "label": "株高",
+  "type": "continuous",
+  "unit": "cm"
+ },
+ "fruit_mass_g": {
+  "label": "果实质量",
+  "type": "continuous",
+  "unit": "g"
+ },
+ "harvest_date": {
+  "label": "采收日期",
+  "type": "temporal"
+ }
+}

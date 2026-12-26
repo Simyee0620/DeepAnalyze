@@ -1,0 +1,270 @@
+{
+ "case_id": "EXAMPLE-SCI-VIZ-001-NOT-A-FIXED-CASE",
+ "title": "Synthetic greenhouse example (not a formal case)",
+ "task_instruction": "比较三个处理组的果实质量，误差线用标准差并叠加原始点；展示株高与果实质量的关系，按处理组分色，并给出总体拟合（不按组分别拟合）。",
+ "output_contract": {
+  "figures": "逐图交付图型与选择理由、误差线语义、文件（PDF / 600dpi PNG / 可编辑 SVG / 绘图 CSV+TSV / spec / analysis / lineage）、独立图注、数值与视觉 QA、全链复现证据。",
+  "data_to_visual_map": "源列 → 视觉通道（位置、长度、颜色、形状、拟合线、置信带）映射表。",
+  "evidence_map": "原始快照、规则、脚本哈希、版本、复现命令、缺口清单。",
+  "状态说明": "complete/partial/empty/input_error 及缺口、说明与不确定性。"
+ },
+ "venue": {
+  "name": "单栏示例 / example single column",
+  "width_mm": 89,
+  "min_font_pt": 6,
+  "dpi": 600
+ },
+ "data_dictionary": {
+  "plot_id": {
+   "label": "样地编号",
+   "type": "key"
+  },
+  "treatment": {
+   "label": "处理",
+   "type": "categorical",
+   "allowed_values": [
+    "Control",
+    "Low dose",
+    "High dose"
+   ]
+  },
+  "shoot_length_cm": {
+   "label": "株高",
+   "type": "continuous",
+   "unit": "cm"
+  },
+  "fruit_mass_g": {
+   "label": "果实质量",
+   "type": "continuous",
+   "unit": "g"
+  },
+  "harvest_date": {
+   "label": "采收日期",
+   "type": "temporal"
+  }
+ },
+ "figure_requests": [
+  {
+   "figure_id": "F1",
+   "purpose": "comparison",
+   "chart_hint": "bar",
+   "x": "treatment",
+   "y": "fruit_mass_g",
+   "group": null,
+   "x_label": "处理",
+   "y_label": "果实质量",
+   "unit": "g",
+   "error_bar": "sd",
+   "title": "三组处理的果实质量比较",
+   "panel": "A",
+   "height_mm": 62,
+   "width_mm": 89
+  },
+  {
+   "figure_id": "F2",
+   "purpose": "correlation",
+   "chart_hint": "scatter",
+   "x": "shoot_length_cm",
+   "y": "fruit_mass_g",
+   "group": "treatment",
+   "x_label": "株高",
+   "x_unit": "cm",
+   "y_label": "果实质量",
+   "unit": "g",
+   "fit": true,
+   "fit_group": false,
+   "title": "株高与果实质量的关系（按处理组分色，总体拟合）",
+   "panel": "B",
+   "height_mm": 68,
+   "width_mm": 89
+  }
+ ],
+ "dataset": {
+  "name": "SYNTHETIC greenhouse example (not a fixed case)",
+  "note": "Synthetic 24-row example for interface/regression testing. One fruit mass is missing on purpose; no value is imputed.",
+  "columns": [
+   "plot_id",
+   "treatment",
+   "shoot_length_cm",
+   "fruit_mass_g",
+   "harvest_date"
+  ],
+  "rows": [
+   {
+    "plot_id": "P01",
+    "treatment": "Control",
+    "shoot_length_cm": 54.7,
+    "fruit_mass_g": 34.98,
+    "harvest_date": "2026-03-10"
+   },
+   {
+    "plot_id": "P02",
+    "treatment": "Control",
+    "shoot_length_cm": 53.68,
+    "fruit_mass_g": 35.61,
+    "harvest_date": "2026-03-11"
+   },
+   {
+    "plot_id": "P03",
+    "treatment": "Control",
+    "shoot_length_cm": 56.78,
+    "fruit_mass_g": 40.04,
+    "harvest_date": "2026-03-12"
+   },
+   {
+    "plot_id": "P04",
+    "treatment": "Control",
+    "shoot_length_cm": 58.36,
+    "fruit_mass_g": 37.37,
+    "harvest_date": "2026-03-13"
+   },
+   {
+    "plot_id": "P05",
+    "treatment": "Control",
+    "shoot_length_cm": 56.81,
+    "fruit_mass_g": 36.17,
+    "harvest_date": "2026-03-14"
+   },
+   {
+    "plot_id": "P06",
+    "treatment": "Control",
+    "shoot_length_cm": 56.59,
+    "fruit_mass_g": 38.91,
+    "harvest_date": "2026-03-10"
+   },
+   {
+    "plot_id": "P07",
+    "treatment": "Control",
+    "shoot_length_cm": 56.43,
+    "fruit_mass_g": null,
+    "harvest_date": "2026-03-11"
+   },
+   {
+    "plot_id": "P08",
+    "treatment": "Control",
+    "shoot_length_cm": 60.35,
+    "fruit_mass_g": 41.21,
+    "harvest_date": "2026-03-12"
+   },
+   {
+    "plot_id": "P09",
+    "treatment": "Low dose",
+    "shoot_length_cm": 59.6,
+    "fruit_mass_g": 47.07,
+    "harvest_date": "2026-03-13"
+   },
+   {
+    "plot_id": "P10",
+    "treatment": "Low dose",
+    "shoot_length_cm": 63.35,
+    "fruit_mass_g": 45.63,
+    "harvest_date": "2026-03-14"
+   },
+   {
+    "plot_id": "P11",
+    "treatment": "Low dose",
+    "shoot_length_cm": 64.13,
+    "fruit_mass_g": 50.21,
+    "harvest_date": "2026-03-15"
+   },
+   {
+    "plot_id": "P12",
+    "treatment": "Low dose",
+    "shoot_length_cm": 62.6,
+    "fruit_mass_g": 46.11,
+    "harvest_date": "2026-03-16"
+   },
+   {
+    "plot_id": "P13",
+    "treatment": "Low dose",
+    "shoot_length_cm": 66.49,
+    "fruit_mass_g": 49.34,
+    "harvest_date": "2026-03-17"
+   },
+   {
+    "plot_id": "P14",
+    "treatment": "Low dose",
+    "shoot_length_cm": 62.96,
+    "fruit_mass_g": 45.96,
+    "harvest_date": "2026-03-13"
+   },
+   {
+    "plot_id": "P15",
+    "treatment": "Low dose",
+    "shoot_length_cm": 67.54,
+    "fruit_mass_g": 51.52,
+    "harvest_date": "2026-03-14"
+   },
+   {
+    "plot_id": "P16",
+    "treatment": "Low dose",
+    "shoot_length_cm": 68.14,
+    "fruit_mass_g": 52.6,
+    "harvest_date": "2026-03-15"
+   },
+   {
+    "plot_id": "P17",
+    "treatment": "High dose",
+    "shoot_length_cm": 68.18,
+    "fruit_mass_g": 60.09,
+    "harvest_date": "2026-03-16"
+   },
+   {
+    "plot_id": "P18",
+    "treatment": "High dose",
+    "shoot_length_cm": 68.19,
+    "fruit_mass_g": 57.57,
+    "harvest_date": "2026-03-17"
+   },
+   {
+    "plot_id": "P19",
+    "treatment": "High dose",
+    "shoot_length_cm": 71.25,
+    "fruit_mass_g": 59.65,
+    "harvest_date": "2026-03-18"
+   },
+   {
+    "plot_id": "P20",
+    "treatment": "High dose",
+    "shoot_length_cm": 72.21,
+    "fruit_mass_g": 59.93,
+    "harvest_date": "2026-03-19"
+   },
+   {
+    "plot_id": "P21",
+    "treatment": "High dose",
+    "shoot_length_cm": 72.22,
+    "fruit_mass_g": 56.75,
+    "harvest_date": "2026-03-20"
+   },
+   {
+    "plot_id": "P22",
+    "treatment": "High dose",
+    "shoot_length_cm": 70.64,
+    "fruit_mass_g": 57.34,
+    "harvest_date": "2026-03-16"
+   },
+   {
+    "plot_id": "P23",
+    "treatment": "High dose",
+    "shoot_length_cm": 70.7,
+    "fruit_mass_g": 57.03,
+    "harvest_date": "2026-03-17"
+   },
+   {
+    "plot_id": "P24",
+    "treatment": "High dose",
+    "shoot_length_cm": 71.61,
+    "fruit_mass_g": 57.8,
+    "harvest_date": "2026-03-18"
+   }
+  ]
+ },
+ "constraints": {
+  "budget_seconds": 900
+ },
+ "source": {
+  "title": "Synthetic example generated for this Skill",
+  "doi": null
+ }
+}
