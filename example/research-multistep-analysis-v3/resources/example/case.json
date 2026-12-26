@@ -1,0 +1,13 @@
+{
+  "_note": "SYNTHETIC demonstration case, marked as an example. Not a formal evaluation case; its numbers must never be copied into real case results.",
+  "case_id": "demo-001-synthetic",
+  "title": "Synthetic demo: compare groups after cleaning",
+  "task": "Read demo_data.csv. Handle missing values (-999 marks not-measured), remove duplicate records, check for outliers, compare the two groups on measure with an appropriate test including assumption checks, and produce one figure.",
+  "output_contract": {
+    "status": "string",
+    "summary": "object",
+    "results": "object",
+    "evidence": "object",
+    "anomalies": "array"
+  }
+}

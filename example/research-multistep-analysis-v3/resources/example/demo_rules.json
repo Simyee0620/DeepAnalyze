@@ -1,0 +1,9 @@
+{
+  "_note": "Synthetic example rules for demo_data.csv.",
+  "missing_tokens": ["-999"],
+  "dedupe": {"mode": "exact", "keep": "first"},
+  "outlier_action": "keep",
+  "group_col": "group",
+  "measure_cols": ["measure"],
+  "figures": [{"type": "compare_groups", "x": "group", "y": "measure"}]
+}

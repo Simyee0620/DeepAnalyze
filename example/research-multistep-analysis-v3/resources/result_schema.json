@@ -1,0 +1,65 @@
+{
+  "_doc": "Schemas used by the skill (v2.1.1). result_schema: final contract written to /app/output/result.json. case_rules: optional agent-written override file /app/work/case_rules.json consumed by pipeline.py.",
+  "result_schema": {
+    "_doc": "Superset schema. Copy every field of the case's own output_contract into result.json; the pipeline auto-fills common aliases and finalize.py validates and reports missing fields.",
+    "case_id": "string, exact id from /input/case.json",
+    "status": "complete | partial | failed (honest, per executed requirements and contract coverage)",
+    "summary": {
+      "objective": "string",
+      "key_findings": ["string with numbers, e.g. 'sepal_length by species: kruskal_wallis stat=96.1, p=1.4e-21'"],
+      "limitations": ["string"]
+    },
+    "results": {
+      "cleaning": ["per-table report: file, rows_raw, rows_cleaned, actions[], duplicates, duplicate_resolution, outliers{row_ids}, cell_changes count, missing_after"],
+      "statistics": {
+        "design": "group_col, measure_cols, mentioned_columns, needs_decision, primary_table",
+        "descriptive": "per-column n/missing/mean/sd/median/q1/q3/min/max/ci95 and _by_group",
+        "comparisons": ["per measure: group_summary, assumptions(shapiro/levene), test, decision, posthoc, p_raw, p_bh"],
+        "compare": "first comparison (same object as comparisons[0])",
+        "multiplicity": "benjamini_hochberg across compared measures",
+        "correlation": "pairs with pearson/spearman r, p, n",
+        "regression": "target, features, fit{coefficients,std_errors,p_values,r_squared,rmse,mae}, holdout"
+      },
+      "database": ["per-db: tables{columns,row_count,sample}, query_results[]"],
+      "figures": ["file, type, caption, spec, bytes"],
+      "report": "report.md"
+    },
+    "evidence": {
+      "inputs": "file paths + sha256 + bytes + rows",
+      "rules": "the case_rules.json the run used",
+      "change_log": "evidence/change_log.jsonl (action-level: rule, reason, counts, row ids)",
+      "cleaning_changes": "evidence/cleaning_changes.csv (cell-level: table,row_id,column,original,cleaned,rule_id,reason)",
+      "qc": "qc_report.json content (row conservation, recompute checks, figure existence, contract fields)",
+      "environment": "python/library versions, seed, timestamps",
+      "pipeline": "pipeline.py v2.1.1"
+    },
+    "uncertainty": ["string: decision items, approximations, assumption caveats"],
+    "anomalies": ["string or object: every failure, unknown, skipped requirement"],
+    "change_log": ["every data-changing action"],
+    "contract_checklist": ["per contract field: field, required, filled, description, source"],
+    "_contract_fields_seen": ["sorted contract field names discovered"]
+  },
+  "case_rules": {
+    "_doc": "Optional override file /app/work/case_rules.json. All keys optional; conservative defaults apply when omitted. Write only what the task explicitly requires.",
+    "primary_table": "file name of the main table (else the largest table is used)",
+    "missing_tokens": ["custom missing tokens, e.g. -999, ND"],
+    "convert_sentinels": "bool (default true when the task mentions missing values)",
+    "per_column": {
+      "column_name": {
+        "missing_tokens": ["tokens"],
+        "outlier_action": "keep | drop | cap"
+      }
+    },
+    "outlier_action": "keep | drop | cap (global default)",
+    "dedupe": {"mode": "exact | key | off", "keys": ["primary key columns"], "keep": "first | last"},
+    "impute": {"method": "median | group_median | constant", "group": "group column", "value": 0},
+    "unit_conversions": {"column": {"factor": 1000, "target_unit": "mg/L"}},
+    "group_col": "column for group comparisons",
+    "measure_cols": ["numeric measure columns (group_col is never a measure)"],
+    "max_compare": "max number of mentioned measures compared (default 4)",
+    "statistics": ["compare_groups | correlation | regression"],
+    "regression": {"target": "column"},
+    "figures": [{"type": "compare_groups | scatter | histogram | line | heatmap", "x": "...", "y": "...", "column": "...", "columns": ["col1", "col2"], "fit": false}],
+    "sql_queries": ["SELECT ..."]
+  }
+}
