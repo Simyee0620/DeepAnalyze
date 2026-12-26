@@ -290,6 +290,8 @@ def _contract_values(case: Mapping, result: Mapping, outputs: Mapping, status_pu
             value = outputs.get("format_audit") or outputs.get("template_catalog")
         elif _looks_like(key_low, ("template", "模板")):
             value = outputs.get("template_catalog")
+        elif _looks_like(key_low, ("result", "结果")) and "result" in key_low:
+            value = outputs.get("result")
         elif _looks_like(desc, ("pptx", "presentation", "deck", "editable", "演示", "可编辑")):
             value = outputs.get("pptx")
         elif _looks_like(desc, ("pdf",)):
@@ -496,6 +498,8 @@ def canonicalize_output(case: Mapping, work: Path, out: Path) -> dict:
         "change_log": "change_log.json" if (out / "change_log.json").is_file() else None,
         "format_audit": "format_audit.json" if (out / "format_audit.json").is_file() else None,
         "template_audit": "template_audit.json" if (out / "template_audit.json").is_file() else None,
+        "result": "result.json",
+        "result_full": "result_full.json",
     }
     filled, unmapped, status_mapping, contract_raw, _ = _contract_values(
         case, result, outputs, status_base, legacy_overall
